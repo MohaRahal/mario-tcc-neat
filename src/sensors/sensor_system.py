@@ -49,30 +49,21 @@ class SensorSystem:
     def observe(self, info: dict) -> np.ndarray:
         matrix = self.matrix(info)
 
-        vector = matrix.flatten().astype(
-            np.float32
-        )
+        vector = matrix.flatten().astype(np.float32)
 
         if vector.size != self.size:
             raise RuntimeError(
-                f"Esperados {self.size} sensores, "
-                f"recebidos {vector.size}."
+                f"Esperados {self.size} sensores, " f"recebidos {vector.size}."
             )
 
         return vector
 
     def matrix(self, info: dict) -> np.ndarray:
-        matrix = self.spatial_sensor.matrix(
-            info
-        ).copy()
+        matrix = self.spatial_sensor.matrix(info).copy()
 
-        mario_x, mario_y = (
-            self.spatial_sensor.get_mario_position()
-        )
+        mario_x, mario_y = self.spatial_sensor.get_mario_position()
 
-        enemies = (
-            self.enemy_tracker.get_enemies()
-        )
+        enemies = self.enemy_tracker.get_enemies()
 
         for enemy in enemies:
             self._insert_enemy(
@@ -109,10 +100,7 @@ class SensorSystem:
                 self.spatial_sensor.down + 1,
             )
         ):
-            cell_y = (
-                mario_y
-                + row * tile_size
-            )
+            cell_y = mario_y + row * tile_size
 
             for column_index, column in enumerate(
                 range(
@@ -120,23 +108,13 @@ class SensorSystem:
                     self.spatial_sensor.right + 1,
                 )
             ):
-                cell_x = (
-                    mario_x
-                    + column * tile_size
-                )
+                cell_x = mario_x + column * tile_size
 
-                distance_x = abs(
-                    enemy_x - cell_x
-                )
+                distance_x = abs(enemy_x - cell_x)
 
-                distance_y = abs(
-                    enemy_y - cell_y
-                )
+                distance_y = abs(enemy_y - cell_y)
 
-                if (
-                    distance_x <= 8
-                    and distance_y <= 8
-                ):
+                if distance_x <= 8 and distance_y <= 8:
                     matrix[
                         row_index,
                         column_index,

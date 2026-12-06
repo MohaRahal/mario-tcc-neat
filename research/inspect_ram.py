@@ -38,16 +38,12 @@ def read_enemy(env, index: int) -> dict:
         "slot": index,
         "type": ram(env, ENEMY_TYPE_BASE + index),
         "direction": ram(env, ENEMY_DIRECTION_BASE + index),
-
         "x_page": x_page,
         "x_screen": x_screen,
         "x_absolute": x_absolute,
-
         "y": ram(env, ENEMY_Y_BASE + index),
-
         "vx_raw": ram(env, ENEMY_X_SPEED_BASE + index),
         "vy_raw": ram(env, ENEMY_Y_SPEED_BASE + index),
-
         "rel_x_raw": ram(env, ENEMY_REL_X_BASE + index),
         "rel_y_raw": ram(env, ENEMY_REL_Y_BASE + index),
     }
@@ -94,10 +90,7 @@ def main():
 
             if enemies:
 
-                print(
-                    f"\nSTEP {step}"
-                    f" | Mario=({mario_x}, {mario_y})"
-                )
+                print(f"\nSTEP {step}" f" | Mario=({mario_x}, {mario_y})")
 
                 print("-" * 110)
 

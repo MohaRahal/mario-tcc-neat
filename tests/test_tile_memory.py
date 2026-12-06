@@ -22,9 +22,7 @@ def get_base_env(env):
             return current
 
         if not hasattr(current, "env"):
-            raise RuntimeError(
-                "Não foi possível acessar a RAM."
-            )
+            raise RuntimeError("Não foi possível acessar a RAM.")
 
         current = current.env
 
@@ -36,12 +34,7 @@ def get_tile(
     column: int,
 ):
 
-    address = (
-        TILE_MEMORY_START
-        + page * PAGE_SIZE
-        + row * COLUMNS
-        + column
-    )
+    address = TILE_MEMORY_START + page * PAGE_SIZE + row * COLUMNS + column
 
     return int(ram[address])
 
@@ -64,10 +57,7 @@ def print_page(
 
         for column in range(COLUMNS):
 
-            if (
-                mario_column == column
-                and mario_row == row
-            ):
+            if mario_column == column and mario_row == row:
                 symbol = " M "
 
             else:
@@ -79,30 +69,20 @@ def print_page(
                     column,
                 )
 
-                symbol = (
-                    " # "
-                    if value != 0
-                    else " . "
-                )
+                symbol = " # " if value != 0 else " . "
 
             line.append(symbol)
 
-        print(
-            "".join(line)
-        )
+        print("".join(line))
 
 
 def main():
 
-    env = create_mario_env(
-        render_mode=None
-    )
+    env = create_mario_env(render_mode=None)
 
     try:
 
-        observation, info = env.reset(
-            seed=42
-        )
+        observation, info = env.reset(seed=42)
 
         base_env = get_base_env(env)
 
@@ -113,58 +93,36 @@ def main():
         for step in range(300):
 
             # ação 1 = right
-            observation, reward, terminated, truncated, info = (
-                env.step(1)
-            )
+            observation, reward, terminated, truncated, info = env.step(1)
 
             if step % 25 == 0:
 
-                x_pos = int(
-                    info.get("x_pos", 0)
-                )
+                x_pos = int(info.get("x_pos", 0))
 
-                y_pos = int(
-                    info.get("y_pos", 0)
-                )
+                y_pos = int(info.get("y_pos", 0))
 
                 # Página absoluta em que Mario se encontra.
-                world_page = (
-                    x_pos // 256
-                )
+                world_page = x_pos // 256
 
                 # O buffer possui duas páginas.
-                buffer_page = (
-                    world_page % 2
-                )
+                buffer_page = world_page % 2
 
-                mario_column = (
-                    x_pos % 256
-                ) // TILE_SIZE
+                mario_column = (x_pos % 256) // TILE_SIZE
 
                 print()
                 print("=" * 60)
                 print(f"STEP: {step}")
                 print("=" * 60)
 
-                print(
-                    f"x_pos: {x_pos}"
-                )
+                print(f"x_pos: {x_pos}")
 
-                print(
-                    f"y_pos: {y_pos}"
-                )
+                print(f"y_pos: {y_pos}")
 
-                print(
-                    f"world_page: {world_page}"
-                )
+                print(f"world_page: {world_page}")
 
-                print(
-                    f"buffer_page: {buffer_page}"
-                )
+                print(f"buffer_page: {buffer_page}")
 
-                print(
-                    f"mario_column: {mario_column}"
-                )
+                print(f"mario_column: {mario_column}")
 
                 # Ainda NÃO vamos assumir uma fórmula para Y.
                 # Mostramos a página sem marcar a linha do Mario.
@@ -176,10 +134,7 @@ def main():
             if info.get("death"):
 
                 print()
-                print(
-                    f"Mario morreu em "
-                    f"x={info.get('x_pos')}."
-                )
+                print(f"Mario morreu em " f"x={info.get('x_pos')}.")
 
                 break
 

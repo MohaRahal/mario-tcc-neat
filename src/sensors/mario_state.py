@@ -39,22 +39,12 @@ class MarioState:
         y = float(info["y_pos"])
 
         # Velocidades armazenadas pelo próprio SMB1.
-        velocity_x = float(
-            signed_byte(
-                int(ram[0x0057])
-            )
-        )
+        velocity_x = float(signed_byte(int(ram[0x0057])))
 
-        velocity_y = float(
-            signed_byte(
-                int(ram[0x009F])
-            )
-        )
+        velocity_y = float(signed_byte(int(ram[0x009F])))
 
         # Direção de Mario.
-        direction_raw = int(
-            ram[0x0045]
-        )
+        direction_raw = int(ram[0x0045])
 
         if direction_raw == 1:
             direction = 1.0
@@ -68,31 +58,20 @@ class MarioState:
         return cls(
             x=x,
             y=y,
-
             velocity_x=velocity_x,
             velocity_y=velocity_y,
-
             direction=direction,
-
-            player_state=float(
-                info["player_state"]
-            ),
-
-            powerup_level=float(
-                info["powerup_level"]
-            ),
+            player_state=float(info["player_state"]),
+            powerup_level=float(info["powerup_level"]),
         )
 
     def to_vector(self) -> list[float]:
         return [
             self.x,
             self.y,
-
             self.velocity_x,
             self.velocity_y,
-
             self.direction,
-
             self.player_state,
             self.powerup_level,
         ]

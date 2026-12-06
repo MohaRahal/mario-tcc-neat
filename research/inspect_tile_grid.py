@@ -9,15 +9,12 @@ TILE_END = 0x069F
 # Códigos que já identificamos.
 TILE_SYMBOLS = {
     0x00: ".",
-
     0x51: "B",  # brick
     0x54: "#",  # ground
-
     0x12: "P",
     0x13: "P",
     0x14: "P",
     0x15: "P",
-
     0xC0: "C",
     0xC1: "?",
 }
@@ -26,10 +23,7 @@ TILE_SYMBOLS = {
 def read_tiles(env):
     ram = env.unwrapped.ram
 
-    return [
-        int(ram[address])
-        for address in range(TILE_START, TILE_END + 1)
-    ]
+    return [int(ram[address]) for address in range(TILE_START, TILE_END + 1)]
 
 
 def print_grid(tiles):
@@ -41,17 +35,11 @@ def print_grid(tiles):
     width = 16
 
     for row in range(0, len(tiles), width):
-        line = tiles[row:row + width]
+        line = tiles[row : row + width]
 
-        symbols = [
-            TILE_SYMBOLS.get(value, "?")
-            for value in line
-        ]
+        symbols = [TILE_SYMBOLS.get(value, "?") for value in line]
 
-        print(
-            f"{row:03d}: "
-            + " ".join(symbols)
-        )
+        print(f"{row:03d}: " + " ".join(symbols))
 
 
 def main():
@@ -77,8 +65,7 @@ def main():
 
                 print_grid(tiles)
 
-            observation, reward, terminated, truncated, info = \
-                env.step(1)
+            observation, reward, terminated, truncated, info = env.step(1)
 
             if info.get("death"):
                 break

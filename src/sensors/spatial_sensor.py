@@ -11,10 +11,7 @@ class SpatialSensor:
     TILE_BUFFER_ROWS = 13
     TILE_BUFFER_COLUMNS = 16
 
-    PAGE_SIZE = (
-        TILE_BUFFER_ROWS
-        * TILE_BUFFER_COLUMNS
-    )
+    PAGE_SIZE = TILE_BUFFER_ROWS * TILE_BUFFER_COLUMNS
 
     RADIUS = 6
 
@@ -58,37 +55,20 @@ class SpatialSensor:
 
     @property
     def rows(self) -> int:
-        return (
-            self.up
-            + self.down
-            + 1
-        )
+        return self.up + self.down + 1
 
     @property
     def columns(self) -> int:
-        return (
-            self.left
-            + self.right
-            + 1
-        )
+        return self.left + self.right + 1
 
     @property
     def size(self) -> int:
-        return (
-            self.rows
-            * self.columns
-        )
+        return self.rows * self.columns
 
     def get_mario_position(self) -> tuple[int, int]:
-        mario_x = (
-            int(self.ram[0x6D]) * 256
-            + int(self.ram[0x86])
-        )
+        mario_x = int(self.ram[0x6D]) * 256 + int(self.ram[0x86])
 
-        mario_y = (
-            int(self.ram[0x03B8])
-            + 16
-        )
+        mario_y = int(self.ram[0x03B8]) + 16
 
         return mario_x, mario_y
 
@@ -99,34 +79,17 @@ class SpatialSensor:
         dx: int,
         dy: int,
     ) -> float:
-        x = (
-            mario_x
-            + dx
-            + 8
-        )
+        x = mario_x + dx + 8
 
-        y = (
-            mario_y
-            + dy
-            - 16
-        )
+        y = mario_y + dy - 16
 
-        page = (
-            x // 256
-        ) % 2
+        page = (x // 256) % 2
 
-        sub_x = (
-            x % 256
-        ) // self.TILE_SIZE
+        sub_x = (x % 256) // self.TILE_SIZE
 
-        sub_y = (
-            y - 32
-        ) // self.TILE_SIZE
+        sub_y = (y - 32) // self.TILE_SIZE
 
-        if (
-            sub_y < 0
-            or sub_y >= self.TILE_BUFFER_ROWS
-        ):
+        if sub_y < 0 or sub_y >= self.TILE_BUFFER_ROWS:
             return self.EMPTY
 
         address = (
@@ -136,9 +99,7 @@ class SpatialSensor:
             + sub_x
         )
 
-        value = int(
-            self.ram[address]
-        )
+        value = int(self.ram[address])
 
         if value != 0:
             return self.SOLID
@@ -158,15 +119,9 @@ class SpatialSensor:
                 -self.left,
                 self.right + 1,
             ):
-                dx = (
-                    column
-                    * self.TILE_SIZE
-                )
+                dx = column * self.TILE_SIZE
 
-                dy = (
-                    row
-                    * self.TILE_SIZE
-                )
+                dy = row * self.TILE_SIZE
 
                 values.append(
                     self._get_tile(
@@ -184,8 +139,7 @@ class SpatialSensor:
 
         if vector.size != self.size:
             raise RuntimeError(
-                f"Esperados {self.size} valores espaciais, "
-                f"recebidos {vector.size}."
+                f"Esperados {self.size} valores espaciais, " f"recebidos {vector.size}."
             )
 
         return vector

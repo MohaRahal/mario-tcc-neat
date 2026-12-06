@@ -76,7 +76,6 @@ class EnvironmentState:
             self.brick_count,
             self.block_count,
             self.empty_count,
-
             self.pipe_present,
             self.bricks_present,
             self.blocks_present,
@@ -98,9 +97,7 @@ class EnvironmentSensors:
         ram = self.env.unwrapped.ram
 
         return [
-            int(
-                ram[address]
-            )
+            int(ram[address])
             for address in range(
                 TILE_RAM_START,
                 TILE_RAM_END + 1,
@@ -142,35 +139,12 @@ class EnvironmentSensors:
                 block_count += 1
 
         return EnvironmentState(
-            ground_count=float(
-                ground_count
-            ),
-
-            pipe_count=float(
-                pipe_count
-            ),
-
-            brick_count=float(
-                brick_count
-            ),
-
-            block_count=float(
-                block_count
-            ),
-
-            empty_count=float(
-                empty_count
-            ),
-
-            pipe_present=float(
-                pipe_count > 0
-            ),
-
-            bricks_present=float(
-                brick_count > 0
-            ),
-
-            blocks_present=float(
-                block_count > 0
-            ),
+            ground_count=float(ground_count),
+            pipe_count=float(pipe_count),
+            brick_count=float(brick_count),
+            block_count=float(block_count),
+            empty_count=float(empty_count),
+            pipe_present=float(pipe_count > 0),
+            bricks_present=float(brick_count > 0),
+            blocks_present=float(block_count > 0),
         )

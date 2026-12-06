@@ -5,14 +5,13 @@ from src.environment.mario_env import create_mario_env
 
 TILE_BASE = 0x0500
 
-PAGE_SIZE = 0xA0      # 160 bytes
+PAGE_SIZE = 0xA0  # 160 bytes
 ROWS = 13
 COLS = 16
 
 
 TILE_SYMBOLS = {
     0x00: ".",
-
     # Ground / blocos
     0x51: "B",
     0x52: "B",
@@ -25,7 +24,6 @@ TILE_SYMBOLS = {
     0x5D: "B",
     0x5E: "B",
     0x5F: "B",
-
     # Pipes
     0x10: "P",
     0x11: "P",
@@ -33,7 +31,6 @@ TILE_SYMBOLS = {
     0x13: "P",
     0x14: "P",
     0x15: "P",
-
     # Outros
     0x23: "?",
     0x24: "F",
@@ -43,7 +40,6 @@ TILE_SYMBOLS = {
     0x68: "S",
     0x88: "C",
     0x89: "=",
-
     # Coin blocks / power-up
     0xC0: "C",
     0xC1: "?",
@@ -76,9 +72,7 @@ def read_page(env, page: int) -> list[list[int]]:
 
             address = base + row * COLS + col
 
-            row_values.append(
-                int(ram[address])
-            )
+            row_values.append(int(ram[address]))
 
         grid.append(row_values)
 
@@ -89,15 +83,7 @@ def print_page(grid: list[list[int]]) -> None:
 
     for row in grid:
 
-        print(
-            " ".join(
-                TILE_SYMBOLS.get(
-                    value,
-                    "?"
-                )
-                for value in row
-            )
-        )
+        print(" ".join(TILE_SYMBOLS.get(value, "?") for value in row))
 
 
 def main():
@@ -115,31 +101,21 @@ def main():
                 print("\n")
                 print("=" * 70)
                 print(
-                    f"STEP {step} | "
-                    f"MARIO X={info['x_pos']} "
-                    f"Y={info['y_pos']}"
+                    f"STEP {step} | " f"MARIO X={info['x_pos']} " f"Y={info['y_pos']}"
                 )
                 print("=" * 70)
 
                 for page in range(2):
 
-                    print(
-                        f"\nPAGE {page}"
-                    )
+                    print(f"\nPAGE {page}")
 
-                    print(
-                        "-" * 70
-                    )
+                    print("-" * 70)
 
-                    grid = read_page(
-                        env,
-                        page
-                    )
+                    grid = read_page(env, page)
 
                     print_page(grid)
 
-            observation, reward, terminated, truncated, info = \
-                env.step(1)
+            observation, reward, terminated, truncated, info = env.step(1)
 
             if info.get("death"):
                 break

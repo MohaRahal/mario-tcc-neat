@@ -12,13 +12,9 @@ from src.environment.mario_env import create_mario_env
 from src.sensors.sensor_system import SensorSystem
 
 
-EXPERIMENTS_DIR = Path(
-    "data/experiments"
-)
+EXPERIMENTS_DIR = Path("data/experiments")
 
-OUTPUT_DIR = Path(
-    "data/analysis/winner_benchmark"
-)
+OUTPUT_DIR = Path("data/analysis/winner_benchmark")
 
 SEED = 42
 
@@ -55,42 +51,22 @@ def find_available_experiments() -> list[str]:
 
     if not EXPERIMENTS_DIR.exists():
 
-        raise FileNotFoundError(
-            f"Diretório não encontrado: "
-            f"{EXPERIMENTS_DIR}"
-        )
+        raise FileNotFoundError(f"Diretório não encontrado: " f"{EXPERIMENTS_DIR}")
 
-    for experiment_dir in (
-        EXPERIMENTS_DIR.iterdir()
-    ):
+    for experiment_dir in EXPERIMENTS_DIR.iterdir():
 
         if not experiment_dir.is_dir():
             continue
 
-        config_path = (
-            experiment_dir
-            / "config"
-            / "neat-config.ini"
-        )
+        config_path = experiment_dir / "config" / "neat-config.ini"
 
-        winner_path = (
-            experiment_dir
-            / "models"
-            / "winner.pkl"
-        )
+        winner_path = experiment_dir / "models" / "winner.pkl"
 
-        if (
-            config_path.exists()
-            and winner_path.exists()
-        ):
+        if config_path.exists() and winner_path.exists():
 
-            experiments.append(
-                experiment_dir.name
-            )
+            experiments.append(experiment_dir.name)
 
-    return sorted(
-        experiments
-    )
+    return sorted(experiments)
 
 
 def print_termination_debug(
@@ -104,52 +80,25 @@ def print_termination_debug(
     print()
     print("=" * 70)
 
-    print(
-        f"DEBUG DE ENCERRAMENTO: "
-        f"{experiment_name}"
-    )
+    print(f"DEBUG DE ENCERRAMENTO: " f"{experiment_name}")
 
     print("=" * 70)
 
-    print(
-        f"Step final: "
-        f"{steps}"
-    )
+    print(f"Step final: " f"{steps}")
 
-    print(
-        f"X final: "
-        f"{info.get('x_pos')}"
-    )
+    print(f"X final: " f"{info.get('x_pos')}")
 
-    print(
-        f"Tempo restante: "
-        f"{info.get('time')}"
-    )
+    print(f"Tempo restante: " f"{info.get('time')}")
 
-    print(
-        f"Death: "
-        f"{info.get('death')}"
-    )
+    print(f"Death: " f"{info.get('death')}")
 
-    print(
-        f"Clear: "
-        f"{info.get('clear')}"
-    )
+    print(f"Clear: " f"{info.get('clear')}")
 
-    print(
-        f"Flag get: "
-        f"{info.get('flag_get')}"
-    )
+    print(f"Flag get: " f"{info.get('flag_get')}")
 
-    print(
-        f"Terminated: "
-        f"{terminated}"
-    )
+    print(f"Terminated: " f"{terminated}")
 
-    print(
-        f"Truncated: "
-        f"{truncated}"
-    )
+    print(f"Truncated: " f"{truncated}")
 
     print("=" * 70)
 
@@ -158,22 +107,11 @@ def evaluate_winner(
     experiment_name: str,
 ) -> dict:
 
-    experiment_dir = (
-        EXPERIMENTS_DIR
-        / experiment_name
-    )
+    experiment_dir = EXPERIMENTS_DIR / experiment_name
 
-    config_path = (
-        experiment_dir
-        / "config"
-        / "neat-config.ini"
-    )
+    config_path = experiment_dir / "config" / "neat-config.ini"
 
-    model_path = (
-        experiment_dir
-        / "models"
-        / "winner.pkl"
-    )
+    model_path = experiment_dir / "models" / "winner.pkl"
 
     # ---------------------------------------------------------
     # CONFIGURAÇÃO NEAT
@@ -187,59 +125,41 @@ def evaluate_winner(
         str(config_path),
     )
 
-    num_inputs = (
-        config.genome_config.num_inputs
-    )
+    num_inputs = config.genome_config.num_inputs
 
     (
         include_stagnation,
         include_approach_risk,
-    ) = get_sensor_configuration(
-        num_inputs
-    )
+    ) = get_sensor_configuration(num_inputs)
 
     # ---------------------------------------------------------
     # CARREGA WINNER
     # ---------------------------------------------------------
 
-    with model_path.open(
-        "rb"
-    ) as file:
+    with model_path.open("rb") as file:
 
-        genome = pickle.load(
-            file
-        )
+        genome = pickle.load(file)
 
-    network = (
-        neat.nn.FeedForwardNetwork.create(
-            genome,
-            config,
-        )
+    network = neat.nn.FeedForwardNetwork.create(
+        genome,
+        config,
     )
 
     # ---------------------------------------------------------
     # AMBIENTE
     # ---------------------------------------------------------
 
-    env = create_mario_env(
-        render_mode=None
-    )
+    env = create_mario_env(render_mode=None)
 
     sensors = SensorSystem(
         env,
-        include_stagnation=(
-            include_stagnation
-        ),
-        include_approach_risk=(
-            include_approach_risk
-        ),
+        include_stagnation=(include_stagnation),
+        include_approach_risk=(include_approach_risk),
     )
 
     try:
 
-        observation, info = env.reset(
-            seed=SEED
-        )
+        observation, info = env.reset(seed=SEED)
 
         sensors.reset()
 
@@ -262,13 +182,9 @@ def evaluate_winner(
 
         death = False
 
-        termination_reason = (
-            "unknown"
-        )
+        termination_reason = "unknown"
 
-        final_time = info.get(
-            "time"
-        )
+        final_time = info.get("time")
 
         flag_get = bool(
             info.get(
@@ -285,9 +201,7 @@ def evaluate_winner(
 
             steps += 1
 
-            inputs = sensors.observe(
-                info
-            )
+            inputs = sensors.observe(info)
 
             if len(inputs) != num_inputs:
 
@@ -298,15 +212,9 @@ def evaluate_winner(
                     f"{len(inputs)}."
                 )
 
-            outputs = network.activate(
-                inputs
-            )
+            outputs = network.activate(inputs)
 
-            action = int(
-                np.argmax(
-                    outputs
-                )
-            )
+            action = int(np.argmax(outputs))
 
             (
                 observation,
@@ -314,13 +222,9 @@ def evaluate_winner(
                 terminated,
                 truncated,
                 info,
-            ) = env.step(
-                action
-            )
+            ) = env.step(action)
 
-            total_reward += float(
-                reward
-            )
+            total_reward += float(reward)
 
             current_x = int(
                 info.get(
@@ -336,9 +240,7 @@ def evaluate_winner(
 
             final_x = current_x
 
-            final_time = info.get(
-                "time"
-            )
+            final_time = info.get("time")
 
             flag_get = bool(
                 info.get(
@@ -365,17 +267,10 @@ def evaluate_winner(
                 )
             )
 
-            if (
-                clear_now
-                or death_now
-                or terminated
-                or truncated
-            ):
+            if clear_now or death_now or terminated or truncated:
 
                 print_termination_debug(
-                    experiment_name=(
-                        experiment_name
-                    ),
+                    experiment_name=(experiment_name),
                     steps=steps,
                     info=info,
                     terminated=terminated,
@@ -390,9 +285,7 @@ def evaluate_winner(
 
                 clear = True
 
-                termination_reason = (
-                    "clear"
-                )
+                termination_reason = "clear"
 
                 break
 
@@ -400,107 +293,44 @@ def evaluate_winner(
 
                 death = True
 
-                termination_reason = (
-                    "death"
-                )
+                termination_reason = "death"
 
                 break
 
             if terminated:
 
-                termination_reason = (
-                    "terminated"
-                )
+                termination_reason = "terminated"
 
                 break
 
             if truncated:
 
-                termination_reason = (
-                    "truncated"
-                )
+                termination_reason = "truncated"
 
                 break
 
-        distance = (
-            max_x
-            - initial_x
-        )
+        distance = max_x - initial_x
 
-        winner_fitness = (
-            float(genome.fitness)
-            if genome.fitness is not None
-            else None
-        )
+        winner_fitness = float(genome.fitness) if genome.fitness is not None else None
 
         return {
-            "experiment": (
-                experiment_name
-            ),
-
-            "seed": (
-                SEED
-            ),
-
-            "num_inputs": (
-                num_inputs
-            ),
-
-            "stagnation_sensor": (
-                include_stagnation
-            ),
-
-            "approach_risk_sensor": (
-                include_approach_risk
-            ),
-
-            "winner_fitness": (
-                winner_fitness
-            ),
-
-            "initial_x": (
-                initial_x
-            ),
-
-            "max_x": (
-                max_x
-            ),
-
-            "final_x": (
-                final_x
-            ),
-
-            "distance": (
-                distance
-            ),
-
-            "steps": (
-                steps
-            ),
-
-            "total_reward": (
-                total_reward
-            ),
-
-            "final_time": (
-                final_time
-            ),
-
-            "flag_get": (
-                flag_get
-            ),
-
-            "clear": (
-                clear
-            ),
-
-            "death": (
-                death
-            ),
-
-            "termination_reason": (
-                termination_reason
-            ),
+            "experiment": (experiment_name),
+            "seed": (SEED),
+            "num_inputs": (num_inputs),
+            "stagnation_sensor": (include_stagnation),
+            "approach_risk_sensor": (include_approach_risk),
+            "winner_fitness": (winner_fitness),
+            "initial_x": (initial_x),
+            "max_x": (max_x),
+            "final_x": (final_x),
+            "distance": (distance),
+            "steps": (steps),
+            "total_reward": (total_reward),
+            "final_time": (final_time),
+            "flag_get": (flag_get),
+            "clear": (clear),
+            "death": (death),
+            "termination_reason": (termination_reason),
         }
 
     finally:
@@ -517,10 +347,7 @@ def save_results(
         exist_ok=True,
     )
 
-    output_path = (
-        OUTPUT_DIR
-        / "winner_benchmark.csv"
-    )
+    output_path = OUTPUT_DIR / "winner_benchmark.csv"
 
     fieldnames = [
         "experiment",
@@ -555,9 +382,7 @@ def save_results(
 
         writer.writeheader()
 
-        writer.writerows(
-            results
-        )
+        writer.writerows(results)
 
     return output_path
 
@@ -569,70 +394,31 @@ def print_result(
     print()
     print("-" * 70)
 
-    print(
-        f"Experimento: "
-        f"{result['experiment']}"
-    )
+    print(f"Experimento: " f"{result['experiment']}")
 
-    print(
-        f"Inputs: "
-        f"{result['num_inputs']}"
-    )
+    print(f"Inputs: " f"{result['num_inputs']}")
 
-    print(
-        f"Winner fitness: "
-        f"{result['winner_fitness']}"
-    )
+    print(f"Winner fitness: " f"{result['winner_fitness']}")
 
-    print(
-        f"Maior X: "
-        f"{result['max_x']}"
-    )
+    print(f"Maior X: " f"{result['max_x']}")
 
-    print(
-        f"X final: "
-        f"{result['final_x']}"
-    )
+    print(f"X final: " f"{result['final_x']}")
 
-    print(
-        f"Distância: "
-        f"{result['distance']}"
-    )
+    print(f"Distância: " f"{result['distance']}")
 
-    print(
-        f"Steps: "
-        f"{result['steps']}"
-    )
+    print(f"Steps: " f"{result['steps']}")
 
-    print(
-        f"Reward: "
-        f"{result['total_reward']:.2f}"
-    )
+    print(f"Reward: " f"{result['total_reward']:.2f}")
 
-    print(
-        f"Tempo restante: "
-        f"{result['final_time']}"
-    )
+    print(f"Tempo restante: " f"{result['final_time']}")
 
-    print(
-        f"Flag get: "
-        f"{result['flag_get']}"
-    )
+    print(f"Flag get: " f"{result['flag_get']}")
 
-    print(
-        "Fase concluída: "
-        f"{'Sim' if result['clear'] else 'Não'}"
-    )
+    print("Fase concluída: " f"{'Sim' if result['clear'] else 'Não'}")
 
-    print(
-        "Morreu: "
-        f"{'Sim' if result['death'] else 'Não'}"
-    )
+    print("Morreu: " f"{'Sim' if result['death'] else 'Não'}")
 
-    print(
-        "Encerramento: "
-        f"{result['termination_reason']}"
-    )
+    print("Encerramento: " f"{result['termination_reason']}")
 
 
 def print_comparison(
@@ -642,9 +428,7 @@ def print_comparison(
     print()
     print("=" * 110)
 
-    print(
-        "RANKING POR DISTÂNCIA"
-    )
+    print("RANKING POR DISTÂNCIA")
 
     print("=" * 110)
 
@@ -705,26 +489,17 @@ def main():
 
     args = parser.parse_args()
 
-    available = (
-        find_available_experiments()
-    )
+    available = find_available_experiments()
 
     if args.experiments:
 
-        requested = set(
-            args.experiments
-        )
+        requested = set(args.experiments)
 
         experiments = [
-            experiment
-            for experiment in available
-            if experiment in requested
+            experiment for experiment in available if experiment in requested
         ]
 
-        missing = (
-            requested
-            - set(experiments)
-        )
+        missing = requested - set(experiments)
 
         if missing:
 
@@ -740,27 +515,18 @@ def main():
 
     if not experiments:
 
-        raise RuntimeError(
-            "Nenhum experimento disponível "
-            "para benchmark."
-        )
+        raise RuntimeError("Nenhum experimento disponível " "para benchmark.")
 
     print()
     print("=" * 70)
 
-    print(
-        "BENCHMARK PADRONIZADO DOS WINNERS"
-    )
+    print("BENCHMARK PADRONIZADO DOS WINNERS")
 
     print("=" * 70)
 
-    print(
-        f"Seed utilizada: {SEED}"
-    )
+    print(f"Seed utilizada: {SEED}")
 
-    print(
-        f"Experimentos: {len(experiments)}"
-    )
+    print(f"Experimentos: {len(experiments)}")
 
     print("=" * 70)
 
@@ -772,43 +538,26 @@ def main():
     ):
 
         print()
-        print(
-            f"[{index}/{len(experiments)}] "
-            f"Avaliando {experiment}..."
-        )
+        print(f"[{index}/{len(experiments)}] " f"Avaliando {experiment}...")
 
-        result = evaluate_winner(
-            experiment
-        )
+        result = evaluate_winner(experiment)
 
-        results.append(
-            result
-        )
+        results.append(result)
 
-        print_result(
-            result
-        )
+        print_result(result)
 
-    output_path = save_results(
-        results
-    )
+    output_path = save_results(results)
 
-    print_comparison(
-        results
-    )
+    print_comparison(results)
 
     print()
     print("=" * 70)
 
-    print(
-        "BENCHMARK FINALIZADO"
-    )
+    print("BENCHMARK FINALIZADO")
 
     print("=" * 70)
 
-    print(
-        f"CSV: {output_path}"
-    )
+    print(f"CSV: {output_path}")
 
 
 if __name__ == "__main__":

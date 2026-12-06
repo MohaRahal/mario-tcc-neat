@@ -31,8 +31,7 @@ def find_experiments() -> list[Path]:
 
     if not EXPERIMENTS_DIR.exists():
         raise FileNotFoundError(
-            f"Diretório de experimentos não encontrado: "
-            f"{EXPERIMENTS_DIR}"
+            f"Diretório de experimentos não encontrado: " f"{EXPERIMENTS_DIR}"
         )
 
     for experiment_dir in EXPERIMENTS_DIR.iterdir():
@@ -40,20 +39,12 @@ def find_experiments() -> list[Path]:
         if not experiment_dir.is_dir():
             continue
 
-        metrics_path = (
-            experiment_dir
-            / "metrics"
-            / "training_metrics.csv"
-        )
+        metrics_path = experiment_dir / "metrics" / "training_metrics.csv"
 
         if metrics_path.exists():
-            experiments.append(
-                experiment_dir
-            )
+            experiments.append(experiment_dir)
 
-    experiments.sort(
-        key=lambda path: path.name
-    )
+    experiments.sort(key=lambda path: path.name)
 
     return experiments
 
@@ -62,34 +53,21 @@ def load_metrics(
     experiment_dir: Path,
 ) -> pd.DataFrame:
 
-    metrics_path = (
-        experiment_dir
-        / "metrics"
-        / "training_metrics.csv"
-    )
+    metrics_path = experiment_dir / "metrics" / "training_metrics.csv"
 
-    data = pd.read_csv(
-        metrics_path
-    )
+    data = pd.read_csv(metrics_path)
 
     missing_columns = [
-        column
-        for column in REQUIRED_COLUMNS
-        if column not in data.columns
+        column for column in REQUIRED_COLUMNS if column not in data.columns
     ]
 
     if missing_columns:
         raise RuntimeError(
-            f"{experiment_dir.name}: "
-            f"colunas ausentes: "
-            f"{missing_columns}"
+            f"{experiment_dir.name}: " f"colunas ausentes: " f"{missing_columns}"
         )
 
     if data.empty:
-        raise RuntimeError(
-            f"{experiment_dir.name}: "
-            "arquivo de métricas vazio."
-        )
+        raise RuntimeError(f"{experiment_dir.name}: " "arquivo de métricas vazio.")
 
     return data
 
@@ -103,89 +81,53 @@ def summarize_experiment(
     # INFORMAÇÕES GERAIS
     # ---------------------------------------------------------
 
-    first_generation = int(
-        data["generation"].iloc[0]
-    )
+    first_generation = int(data["generation"].iloc[0])
 
-    last_generation = int(
-        data["generation"].iloc[-1]
-    )
+    last_generation = int(data["generation"].iloc[-1])
 
-    generations_recorded = len(
-        data
-    )
+    generations_recorded = len(data)
 
     # ---------------------------------------------------------
     # FITNESS
     # ---------------------------------------------------------
 
-    best_fitness_ever = float(
-        data["best_fitness"].max()
-    )
+    best_fitness_ever = float(data["best_fitness"].max())
 
-    best_fitness_final = float(
-        data["best_fitness"].iloc[-1]
-    )
+    best_fitness_final = float(data["best_fitness"].iloc[-1])
 
-    average_fitness_final = float(
-        data["average_fitness"].iloc[-1]
-    )
+    average_fitness_final = float(data["average_fitness"].iloc[-1])
 
-    best_average_fitness = float(
-        data["average_fitness"].max()
-    )
+    best_average_fitness = float(data["average_fitness"].max())
 
-    fitness_stdev_final = float(
-        data["fitness_stdev"].iloc[-1]
-    )
+    fitness_stdev_final = float(data["fitness_stdev"].iloc[-1])
 
     # ---------------------------------------------------------
     # ESPÉCIES
     # ---------------------------------------------------------
 
-    species_final = int(
-        data["species_count"].iloc[-1]
-    )
+    species_final = int(data["species_count"].iloc[-1])
 
-    species_max = int(
-        data["species_count"].max()
-    )
+    species_max = int(data["species_count"].max())
 
     # ---------------------------------------------------------
     # COMPLEXIDADE
     # ---------------------------------------------------------
 
-    best_nodes_final = int(
-        data["best_nodes"].iloc[-1]
-    )
+    best_nodes_final = int(data["best_nodes"].iloc[-1])
 
-    best_connections_final = int(
-        data["best_connections"].iloc[-1]
-    )
+    best_connections_final = int(data["best_connections"].iloc[-1])
 
-    max_nodes = int(
-        data["best_nodes"].max()
-    )
+    max_nodes = int(data["best_nodes"].max())
 
-    max_connections = int(
-        data["best_connections"].max()
-    )
+    max_connections = int(data["best_connections"].max())
 
     # ---------------------------------------------------------
     # TEMPO
     # ---------------------------------------------------------
 
-    total_training_time = float(
-        data[
-            "generation_time_seconds"
-        ].sum()
-    )
+    total_training_time = float(data["generation_time_seconds"].sum())
 
-    average_generation_time = float(
-        data[
-            "generation_time_seconds"
-        ].mean()
-    )
+    average_generation_time = float(data["generation_time_seconds"].mean())
 
     # ---------------------------------------------------------
     # ÚLTIMAS GERAÇÕES
@@ -196,96 +138,32 @@ def summarize_experiment(
         len(data),
     )
 
-    last_generations = data.tail(
-        window_size
-    )
+    last_generations = data.tail(window_size)
 
-    recent_best_fitness_mean = float(
-        last_generations[
-            "best_fitness"
-        ].mean()
-    )
+    recent_best_fitness_mean = float(last_generations["best_fitness"].mean())
 
-    recent_average_fitness_mean = float(
-        last_generations[
-            "average_fitness"
-        ].mean()
-    )
+    recent_average_fitness_mean = float(last_generations["average_fitness"].mean())
 
     return {
         "experiment": experiment_name,
-
-        "first_generation": (
-            first_generation
-        ),
-
-        "last_generation": (
-            last_generation
-        ),
-
-        "generations_recorded": (
-            generations_recorded
-        ),
-
-        "best_fitness_ever": (
-            best_fitness_ever
-        ),
-
-        "best_fitness_final": (
-            best_fitness_final
-        ),
-
-        "average_fitness_final": (
-            average_fitness_final
-        ),
-
-        "best_average_fitness": (
-            best_average_fitness
-        ),
-
-        "fitness_stdev_final": (
-            fitness_stdev_final
-        ),
-
-        "recent_best_fitness_mean": (
-            recent_best_fitness_mean
-        ),
-
-        "recent_average_fitness_mean": (
-            recent_average_fitness_mean
-        ),
-
-        "species_final": (
-            species_final
-        ),
-
-        "species_max": (
-            species_max
-        ),
-
-        "best_nodes_final": (
-            best_nodes_final
-        ),
-
-        "best_connections_final": (
-            best_connections_final
-        ),
-
-        "max_nodes": (
-            max_nodes
-        ),
-
-        "max_connections": (
-            max_connections
-        ),
-
-        "total_training_time_seconds": (
-            total_training_time
-        ),
-
-        "average_generation_time_seconds": (
-            average_generation_time
-        ),
+        "first_generation": (first_generation),
+        "last_generation": (last_generation),
+        "generations_recorded": (generations_recorded),
+        "best_fitness_ever": (best_fitness_ever),
+        "best_fitness_final": (best_fitness_final),
+        "average_fitness_final": (average_fitness_final),
+        "best_average_fitness": (best_average_fitness),
+        "fitness_stdev_final": (fitness_stdev_final),
+        "recent_best_fitness_mean": (recent_best_fitness_mean),
+        "recent_average_fitness_mean": (recent_average_fitness_mean),
+        "species_final": (species_final),
+        "species_max": (species_max),
+        "best_nodes_final": (best_nodes_final),
+        "best_connections_final": (best_connections_final),
+        "max_nodes": (max_nodes),
+        "max_connections": (max_connections),
+        "total_training_time_seconds": (total_training_time),
+        "average_generation_time_seconds": (average_generation_time),
     }
 
 
@@ -308,14 +186,9 @@ def create_comparison_csv(
             )
         )
 
-    comparison = pd.DataFrame(
-        rows
-    )
+    comparison = pd.DataFrame(rows)
 
-    output_path = (
-        output_dir
-        / "experiment_comparison.csv"
-    )
+    output_path = output_dir / "experiment_comparison.csv"
 
     comparison.to_csv(
         output_path,
@@ -334,9 +207,7 @@ def plot_best_fitness(
     output_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(12, 7)
-    )
+    plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
 
@@ -346,33 +217,19 @@ def plot_best_fitness(
             label=name,
         )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Melhor fitness"
-    )
+    plt.ylabel("Melhor fitness")
 
-    plt.title(
-        "Comparação do melhor fitness "
-        "por geração"
-    )
+    plt.title("Comparação do melhor fitness " "por geração")
 
-    plt.legend(
-        fontsize=8
-    )
+    plt.legend(fontsize=8)
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
     plt.tight_layout()
 
-    output = (
-        output_dir
-        / "comparison_best_fitness.png"
-    )
+    output = output_dir / "comparison_best_fitness.png"
 
     plt.savefig(
         output,
@@ -391,9 +248,7 @@ def plot_average_fitness(
     output_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(12, 7)
-    )
+    plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
 
@@ -403,33 +258,19 @@ def plot_average_fitness(
             label=name,
         )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Fitness médio"
-    )
+    plt.ylabel("Fitness médio")
 
-    plt.title(
-        "Comparação do fitness médio "
-        "por geração"
-    )
+    plt.title("Comparação do fitness médio " "por geração")
 
-    plt.legend(
-        fontsize=8
-    )
+    plt.legend(fontsize=8)
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
     plt.tight_layout()
 
-    output = (
-        output_dir
-        / "comparison_average_fitness.png"
-    )
+    output = output_dir / "comparison_average_fitness.png"
 
     plt.savefig(
         output,
@@ -448,9 +289,7 @@ def plot_species(
     output_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(12, 7)
-    )
+    plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
 
@@ -460,33 +299,19 @@ def plot_species(
             label=name,
         )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Quantidade de espécies"
-    )
+    plt.ylabel("Quantidade de espécies")
 
-    plt.title(
-        "Comparação da diversidade "
-        "de espécies"
-    )
+    plt.title("Comparação da diversidade " "de espécies")
 
-    plt.legend(
-        fontsize=8
-    )
+    plt.legend(fontsize=8)
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
     plt.tight_layout()
 
-    output = (
-        output_dir
-        / "comparison_species.png"
-    )
+    output = output_dir / "comparison_species.png"
 
     plt.savefig(
         output,
@@ -505,9 +330,7 @@ def plot_complexity(
     output_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(12, 7)
-    )
+    plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
 
@@ -517,33 +340,19 @@ def plot_complexity(
             label=name,
         )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Conexões do melhor genoma"
-    )
+    plt.ylabel("Conexões do melhor genoma")
 
-    plt.title(
-        "Comparação da complexidade "
-        "das redes"
-    )
+    plt.title("Comparação da complexidade " "das redes")
 
-    plt.legend(
-        fontsize=8
-    )
+    plt.legend(fontsize=8)
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
     plt.tight_layout()
 
-    output = (
-        output_dir
-        / "comparison_connections.png"
-    )
+    output = output_dir / "comparison_connections.png"
 
     plt.savefig(
         output,
@@ -574,18 +383,10 @@ def print_summary(
         "best_connections_final",
     ]
 
-    print(
-        comparison[
-            columns
-        ].to_string(
-            index=False
-        )
-    )
+    print(comparison[columns].to_string(index=False))
 
     print()
-    print(
-        "IMPORTANTE:"
-    )
+    print("IMPORTANTE:")
     print(
         "Fitness bruto não deve ser usado "
         "isoladamente para comparar "
@@ -597,10 +398,7 @@ def print_summary(
 def main():
 
     parser = argparse.ArgumentParser(
-        description=(
-            "Compara as métricas de "
-            "treinamento dos experimentos."
-        )
+        description=("Compara as métricas de " "treinamento dos experimentos.")
     )
 
     parser.add_argument(
@@ -616,21 +414,13 @@ def main():
 
     parser.add_argument(
         "--output",
-        default=(
-            "data/analysis/"
-            "experiment_comparison"
-        ),
-        help=(
-            "Diretório onde os resultados "
-            "da comparação serão salvos."
-        ),
+        default=("data/analysis/" "experiment_comparison"),
+        help=("Diretório onde os resultados " "da comparação serão salvos."),
     )
 
     args = parser.parse_args()
 
-    output_dir = Path(
-        args.output
-    )
+    output_dir = Path(args.output)
 
     output_dir.mkdir(
         parents=True,
@@ -641,53 +431,33 @@ def main():
     # LOCALIZA EXPERIMENTOS
     # ---------------------------------------------------------
 
-    available_experiments = (
-        find_experiments()
-    )
+    available_experiments = find_experiments()
 
     if args.experiments:
 
-        requested = set(
-            args.experiments
-        )
+        requested = set(args.experiments)
 
         experiment_dirs = [
             experiment
-            for experiment
-            in available_experiments
-            if experiment.name
-            in requested
+            for experiment in available_experiments
+            if experiment.name in requested
         ]
 
-        found = {
-            experiment.name
-            for experiment
-            in experiment_dirs
-        }
+        found = {experiment.name for experiment in experiment_dirs}
 
-        missing = (
-            requested
-            - found
-        )
+        missing = requested - found
 
         if missing:
             raise FileNotFoundError(
-                "Experimentos não encontrados "
-                "ou sem métricas: "
-                f"{sorted(missing)}"
+                "Experimentos não encontrados " "ou sem métricas: " f"{sorted(missing)}"
             )
 
     else:
 
-        experiment_dirs = (
-            available_experiments
-        )
+        experiment_dirs = available_experiments
 
     if not experiment_dirs:
-        raise RuntimeError(
-            "Nenhum experimento com "
-            "training_metrics.csv encontrado."
-        )
+        raise RuntimeError("Nenhum experimento com " "training_metrics.csv encontrado.")
 
     # ---------------------------------------------------------
     # CARREGA MÉTRICAS
@@ -702,25 +472,17 @@ def main():
 
     for experiment_dir in experiment_dirs:
 
-        print(
-            experiment_dir.name
-        )
+        print(experiment_dir.name)
 
-        experiments[
-            experiment_dir.name
-        ] = load_metrics(
-            experiment_dir
-        )
+        experiments[experiment_dir.name] = load_metrics(experiment_dir)
 
     # ---------------------------------------------------------
     # COMPARAÇÃO
     # ---------------------------------------------------------
 
-    comparison = (
-        create_comparison_csv(
-            experiments,
-            output_dir,
-        )
+    comparison = create_comparison_csv(
+        experiments,
+        output_dir,
     )
 
     plot_best_fitness(
@@ -743,39 +505,25 @@ def main():
         output_dir,
     )
 
-    print_summary(
-        comparison
-    )
+    print_summary(comparison)
 
     print()
     print("=" * 70)
     print("RESULTADOS GERADOS")
     print("=" * 70)
 
-    print(
-        output_dir.resolve()
-    )
+    print(output_dir.resolve())
 
     print()
-    print(
-        "- experiment_comparison.csv"
-    )
+    print("- experiment_comparison.csv")
 
-    print(
-        "- comparison_best_fitness.png"
-    )
+    print("- comparison_best_fitness.png")
 
-    print(
-        "- comparison_average_fitness.png"
-    )
+    print("- comparison_average_fitness.png")
 
-    print(
-        "- comparison_species.png"
-    )
+    print("- comparison_species.png")
 
-    print(
-        "- comparison_connections.png"
-    )
+    print("- comparison_connections.png")
 
 
 if __name__ == "__main__":

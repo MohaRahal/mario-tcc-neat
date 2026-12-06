@@ -124,17 +124,13 @@ def _screen_size() -> tuple[int, int]:
     return WINDOW_WIDTH, WINDOW_HEIGHT
 
 
-def _fit_to_display(
-    canvas: np.ndarray, display_size: tuple[int, int]
-) -> np.ndarray:
+def _fit_to_display(canvas: np.ndarray, display_size: tuple[int, int]) -> np.ndarray:
     if display_size == (WINDOW_WIDTH, WINDOW_HEIGHT):
         return canvas
     return cv2.resize(canvas, display_size, interpolation=cv2.INTER_LINEAR)
 
 
-def _canvas_point(
-    x: int, y: int, display_size: tuple[int, int]
-) -> tuple[int, int]:
+def _canvas_point(x: int, y: int, display_size: tuple[int, int]) -> tuple[int, int]:
     display_width, display_height = display_size
     return (
         int(x * WINDOW_WIDTH / display_width),
@@ -345,7 +341,9 @@ def _render_model_selector(state: SelectorState) -> np.ndarray:
 
     if not state.choices:
         _text(canvas, "Nenhum winner.pkl encontrado.", (510, 360), 0.65, MUTED, 1)
-        _text(canvas, "A lista será atualizada automaticamente.", (470, 396), 0.48, MUTED)
+        _text(
+            canvas, "A lista será atualizada automaticamente.", (470, 396), 0.48, MUTED
+        )
 
     if len(state.choices) > visible_count:
         first = state.offset + 1
@@ -449,8 +447,14 @@ def _resolve_paths(
         raise ValueError("Informe --experiment ou --model.")
     if experiment_name:
         experiment_dir = EXPERIMENTS_DIR / experiment_name
-        model = Path(model_path) if model_path else experiment_dir / "models" / "winner.pkl"
-        config = Path(config_path) if config_path else experiment_dir / "config" / "neat-config.ini"
+        model = (
+            Path(model_path) if model_path else experiment_dir / "models" / "winner.pkl"
+        )
+        config = (
+            Path(config_path)
+            if config_path
+            else experiment_dir / "config" / "neat-config.ini"
+        )
         return model.resolve(), config.resolve(), experiment_name
 
     model = Path(model_path).expanduser().resolve()  # type: ignore[arg-type]
@@ -535,8 +539,12 @@ def _advance_one_frame(
     session.death = _is_dead(info)
     session.stuck = session.stagnation >= MAX_STAGNATION_FRAMES
     session.finished = bool(
-        session.clear or session.death or session.stuck or terminated
-        or truncated or session.frames >= MAX_FRAMES
+        session.clear
+        or session.death
+        or session.stuck
+        or terminated
+        or truncated
+        or session.frames >= MAX_FRAMES
     )
     if session.clear:
         session.status = "Fase concluída"
@@ -582,12 +590,16 @@ def _render_dashboard(
     _text(
         canvas,
         "Espaço pausa  •  R reinicia  •  N avança  •  Esc sai",
-        (824, 834), 0.42, MUTED,
+        (824, 834),
+        0.42,
+        MUTED,
     )
     return canvas
 
 
-def _draw_game_overlay(canvas: np.ndarray, session: Session, state: ViewerState) -> None:
+def _draw_game_overlay(
+    canvas: np.ndarray, session: Session, state: ViewerState
+) -> None:
     gx, gy, gw, _ = GAME_RECT
     cv2.rectangle(canvas, (gx, gy), (gx + gw, gy + 43), (10, 13, 20), -1)
     status = "PAUSADO" if state.paused else session.status.upper()
@@ -596,13 +608,23 @@ def _draw_game_overlay(canvas: np.ndarray, session: Session, state: ViewerState)
     _text(
         canvas,
         f"X {session.current_x}   RECORDE {session.max_x}   FRAME {session.frames}",
-        (gx + 280, gy + 28), 0.47, TEXT,
+        (gx + 280, gy + 28),
+        0.47,
+        TEXT,
     )
     if session.finished:
-        cv2.rectangle(canvas, (gx + 145, gy + 310), (gx + 625, gy + 420), (12, 15, 22), -1)
+        cv2.rectangle(
+            canvas, (gx + 145, gy + 310), (gx + 625, gy + 420), (12, 15, 22), -1
+        )
         cv2.rectangle(canvas, (gx + 145, gy + 310), (gx + 625, gy + 420), ACCENT, 2)
         _text(canvas, session.status.upper(), (gx + 178, gy + 355), 0.75, TEXT, 2)
-        _text(canvas, "Clique em REINICIAR ou pressione R", (gx + 205, gy + 393), 0.5, MUTED)
+        _text(
+            canvas,
+            "Clique em REINICIAR ou pressione R",
+            (gx + 205, gy + 393),
+            0.5,
+            MUTED,
+        )
 
 
 def _draw_sensor_grid(
@@ -624,7 +646,7 @@ def _draw_sensor_grid(
                 color = NEGATIVE
             x, y = ox + col * cell, oy + row * cell
             cv2.rectangle(canvas, (x, y), (x + cell - 2, y + cell - 2), color, -1)
-    mario_row, mario_col = ((6, 6) if rows == 13 else (2, 1))
+    mario_row, mario_col = (6, 6) if rows == 13 else (2, 1)
     cx, cy = ox + mario_col * cell, oy + mario_row * cell
     cv2.rectangle(canvas, (cx, cy), (cx + cell - 2, cy + cell - 2), POSITIVE, 2)
     _text(canvas, "bloco • inimigo • posição do Mario", (834, 311), 0.36, MUTED)
@@ -649,7 +671,11 @@ def _draw_metrics(
 
 
 def _draw_network(
-    canvas: np.ndarray, genome, config, network, session: Session,
+    canvas: np.ndarray,
+    genome,
+    config,
+    network,
+    session: Session,
     rect: tuple[int, int, int, int],
 ) -> None:
     x, y, w, _h = rect
@@ -667,7 +693,9 @@ def _draw_network(
         row_y = y + 25 + index * 32
         selected = index == session.action
         if selected:
-            cv2.rectangle(canvas, (x, row_y - 18), (x + w, row_y + 10), (48, 83, 75), -1)
+            cv2.rectangle(
+                canvas, (x, row_y - 18), (x + w, row_y + 10), (48, 83, 75), -1
+            )
             cv2.rectangle(canvas, (x, row_y - 18), (x + 5, row_y + 10), POSITIVE, -1)
 
         label = "+".join(movement)
@@ -764,12 +792,22 @@ def _panel(canvas: np.ndarray, rect: tuple[int, int, int, int], title: str) -> N
 
 
 def _text(
-    image: np.ndarray, value: str, origin: tuple[int, int], scale: float,
-    color: tuple[int, int, int], thickness: int = 1,
+    image: np.ndarray,
+    value: str,
+    origin: tuple[int, int],
+    scale: float,
+    color: tuple[int, int, int],
+    thickness: int = 1,
 ) -> None:
     cv2.putText(
-        image, value, origin, cv2.FONT_HERSHEY_SIMPLEX, scale,
-        color, thickness, cv2.LINE_AA,
+        image,
+        value,
+        origin,
+        cv2.FONT_HERSHEY_SIMPLEX,
+        scale,
+        color,
+        thickness,
+        cv2.LINE_AA,
     )
 
 
@@ -779,7 +817,8 @@ def _is_level_clear(info: dict) -> bool:
 
 def _is_dead(info: dict) -> bool:
     return bool(
-        info.get("death", False) or info.get("is_dead", False)
+        info.get("death", False)
+        or info.get("is_dead", False)
         or info.get("is_dying", False)
     )
 
@@ -803,10 +842,13 @@ def _build_parser() -> argparse.ArgumentParser:
     source.add_argument("--experiment", help="Nome em data/experiments.")
     source.add_argument("--model", type=Path, help="Caminho para um winner.pkl.")
     parser.add_argument(
-        "--config", type=Path,
+        "--config",
+        type=Path,
         help="neat-config.ini (inferido automaticamente ao usar a estrutura do projeto).",
     )
-    parser.add_argument("--env", default=DEFAULT_ENV_ID, help="ID do ambiente Gymnasium.")
+    parser.add_argument(
+        "--env", default=DEFAULT_ENV_ID, help="ID do ambiente Gymnasium."
+    )
     parser.epilog = "Sem argumentos, abre o seletor visual de winner.pkl."
     return parser
 

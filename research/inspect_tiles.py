@@ -10,34 +10,27 @@ TILE_END = 0x069F
 # Valores conhecidos segundo o mapa de RAM do SMB1.
 TILE_NAMES = {
     0x00: "EMPTY",
-
     0x08: "VINE",
-
     0x10: "PIPE_TOP_LEFT",
     0x11: "PIPE_TOP_RIGHT",
     0x12: "PIPE_TOP_LEFT",
     0x13: "PIPE_TOP_RIGHT",
     0x14: "PIPE_LEFT",
     0x15: "PIPE_RIGHT",
-
     0x16: "TREETOP_LEFT",
     0x17: "TREETOP_MIDDLE",
     0x18: "TREETOP_RIGHT",
-
     0x1C: "HORIZONTAL_PIPE_TOP_LEFT",
     0x1D: "HORIZONTAL_PIPE_TOP_MIDDLE",
     0x1E: "HORIZONTAL_PIPE_TOP_RIGHT",
     0x1F: "HORIZONTAL_PIPE_BOTTOM_LEFT",
     0x20: "HORIZONTAL_PIPE_BOTTOM_MIDDLE",
     0x21: "HORIZONTAL_PIPE_BOTTOM_RIGHT",
-
     0x22: "CORAL",
     0x23: "BUMPED_BLOCK",
-
     0x24: "FLAG_TOP",
     0x25: "FLAG_MIDDLE",
     0x26: "VINE",
-
     0x51: "BRICK",
     0x52: "BRICK",
     0x54: "GROUND",
@@ -49,20 +42,14 @@ TILE_NAMES = {
     0x5D: "BRICK_MULTI_COIN",
     0x5E: "BRICK_1UP",
     0x5F: "HIDDEN_BLOCK_COIN",
-
     0x61: "CASTLE_GROUND",
-
     0x67: "SPRING_TOP",
     0x68: "SPRING_BOTTOM",
-
     0x69: "UNDERWATER_GROUND",
-
     0x6B: "UNDERWATER_PIPE_TOP",
     0x6C: "UNDERWATER_PIPE_BOTTOM",
-
     0x88: "CLOUD",
     0x89: "BRIDGE",
-
     0xC0: "BLOCK_COIN",
     0xC1: "BLOCK_POWERUP",
     0xC2: "COIN",
@@ -75,10 +62,7 @@ TILE_NAMES = {
 def read_tile_ram(env) -> list[int]:
     ram = env.unwrapped.ram
 
-    return [
-        int(ram[address])
-        for address in range(TILE_START, TILE_END + 1)
-    ]
+    return [int(ram[address]) for address in range(TILE_START, TILE_END + 1)]
 
 
 def main():
@@ -96,9 +80,7 @@ def main():
             # Faz Mario avançar.
             action = 1
 
-            observation, reward, terminated, truncated, info = env.step(
-                action
-            )
+            observation, reward, terminated, truncated, info = env.step(action)
 
             tiles = read_tile_ram(env)
 
@@ -124,10 +106,7 @@ def main():
 
                 else:
                     for value, count in sorted(known_tiles.items()):
-                        name = TILE_NAMES.get(
-                            value,
-                            "UNKNOWN"
-                        )
+                        name = TILE_NAMES.get(value, "UNKNOWN")
 
                         print(
                             f"0x{value:02X} "

@@ -11,24 +11,18 @@ def get_base_env(env):
             return current
 
         if not hasattr(current, "env"):
-            raise RuntimeError(
-                "Não foi possível acessar a RAM."
-            )
+            raise RuntimeError("Não foi possível acessar a RAM.")
 
         current = current.env
 
 
 def main():
 
-    env = create_mario_env(
-        render_mode=None
-    )
+    env = create_mario_env(render_mode=None)
 
     try:
 
-        observation, info = env.reset(
-            seed=42
-        )
+        observation, info = env.reset(seed=42)
 
         base_env = get_base_env(env)
 
@@ -39,9 +33,7 @@ def main():
         for step in range(180):
 
             # Corre + pula.
-            observation, reward, terminated, truncated, info = (
-                env.step(2)
-            )
+            observation, reward, terminated, truncated, info = env.step(2)
 
             if step % 5 == 0:
 

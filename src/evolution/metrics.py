@@ -86,33 +86,20 @@ class MetricsReporter(neat.reporting.BaseReporter):
             if genome.fitness is not None
         ]
 
-        average_fitness = mean(
-            fitness_values
-        )
+        average_fitness = mean(fitness_values)
 
         if len(fitness_values) > 1:
-            fitness_stdev = pstdev(
-                fitness_values
-            )
+            fitness_stdev = pstdev(fitness_values)
         else:
             fitness_stdev = 0.0
 
-        generation_time = (
-            time.perf_counter()
-            - self.generation_start
-        )
+        generation_time = time.perf_counter() - self.generation_start
 
-        nodes = len(
-            best_genome.nodes
-        )
+        nodes = len(best_genome.nodes)
 
-        connections = len(
-            best_genome.connections
-        )
+        connections = len(best_genome.connections)
 
-        species_count = len(
-            species.species
-        )
+        species_count = len(species.species)
 
         with self.output_path.open(
             "a",

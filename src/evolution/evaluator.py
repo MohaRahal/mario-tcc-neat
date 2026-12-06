@@ -67,14 +67,10 @@ def evaluate_genome(genome, config) -> float:
     jump_count.
     """
 
-    env = create_mario_env(
-        render_mode=None
-    )
+    env = create_mario_env(render_mode=None)
 
     try:
-        observation, info = env.reset(
-            seed=SEED
-        )
+        observation, info = env.reset(seed=SEED)
 
         sensors = SensorSystem(env)
         sensors.reset()
@@ -118,17 +114,12 @@ def evaluate_genome(genome, config) -> float:
 
         episode_finished = False
 
-        while (
-            executed_frames < MAX_FRAMES
-            and not episode_finished
-        ):
+        while executed_frames < MAX_FRAMES and not episode_finished:
             # -------------------------------------------------
             # SENSORIAMENTO
             # -------------------------------------------------
 
-            inputs = sensors.observe(
-                info
-            )
+            inputs = sensors.observe(info)
 
             if len(inputs) != EXPECTED_INPUTS:
                 raise RuntimeError(
@@ -141,31 +132,21 @@ def evaluate_genome(genome, config) -> float:
             # REDE NEURAL
             # -------------------------------------------------
 
-            outputs = network.activate(
-                inputs
-            )
+            outputs = network.activate(inputs)
 
             if len(outputs) != 7:
                 raise RuntimeError(
-                    f"A rede retornou "
-                    f"{len(outputs)} outputs. "
-                    "Esperado: 7."
+                    f"A rede retornou " f"{len(outputs)} outputs. " "Esperado: 7."
                 )
 
-            action = int(
-                np.argmax(
-                    outputs
-                )
-            )
+            action = int(np.argmax(outputs))
 
             # -------------------------------------------------
             # CONTAGEM DE SALTOS
             # -------------------------------------------------
 
             # Verifica se a ação escolhida possui o botão A.
-            is_jumping = (
-                action in JUMP_ACTIONS
-            )
+            is_jumping = action in JUMP_ACTIONS
 
             # Só conta um novo salto quando ocorre:
             #
@@ -175,10 +156,7 @@ def evaluate_genome(genome, config) -> float:
             #
             # Se continuar escolhendo ações com salto,
             # jump_count não aumenta novamente.
-            if (
-                is_jumping
-                and not was_jumping
-            ):
+            if is_jumping and not was_jumping:
                 jump_count += 1
 
             was_jumping = is_jumping
@@ -188,18 +166,14 @@ def evaluate_genome(genome, config) -> float:
             # -------------------------------------------------
 
             # A decisão da rede é mantida durante cinco frames.
-            for _ in range(
-                ACTION_REPEAT
-            ):
+            for _ in range(ACTION_REPEAT):
                 (
                     observation,
                     reward,
                     terminated,
                     truncated,
                     info,
-                ) = env.step(
-                    action
-                )
+                ) = env.step(action)
 
                 executed_frames += 1
 
@@ -226,18 +200,11 @@ def evaluate_genome(genome, config) -> float:
                 # ESTADO DO EPISÓDIO
                 # ---------------------------------------------
 
-                clear = _is_level_clear(
-                    info
-                )
+                clear = _is_level_clear(info)
 
-                death = _is_dead(
-                    info
-                )
+                death = _is_dead(info)
 
-                stuck = (
-                    stagnation_frames
-                    >= MAX_STAGNATION_FRAMES
-                )
+                stuck = stagnation_frames >= MAX_STAGNATION_FRAMES
 
                 # ---------------------------------------------
                 # CONDIÇÕES DE ENCERRAMENTO
@@ -259,10 +226,7 @@ def evaluate_genome(genome, config) -> float:
                     episode_finished = True
                     break
 
-                if (
-                    executed_frames
-                    >= MAX_FRAMES
-                ):
+                if executed_frames >= MAX_FRAMES:
                     episode_finished = True
                     break
 
@@ -292,36 +256,22 @@ def _validate_configuration(
     configuração incompatível com a arquitetura final.
     """
 
-    sensor_inputs = (
-        sensors.size
-    )
+    sensor_inputs = sensors.size
 
-    configured_inputs = (
-        config.genome_config.num_inputs
-    )
+    configured_inputs = config.genome_config.num_inputs
 
-    configured_outputs = (
-        config.genome_config.num_outputs
-    )
+    configured_outputs = config.genome_config.num_outputs
 
-    feed_forward = (
-        config.genome_config.feed_forward
-    )
+    feed_forward = config.genome_config.feed_forward
 
-    if (
-        sensor_inputs
-        != EXPECTED_INPUTS
-    ):
+    if sensor_inputs != EXPECTED_INPUTS:
         raise RuntimeError(
             f"SensorSystem possui "
             f"{sensor_inputs} inputs. "
             f"Esperado: {EXPECTED_INPUTS}."
         )
 
-    if (
-        configured_inputs
-        != EXPECTED_INPUTS
-    ):
+    if configured_inputs != EXPECTED_INPUTS:
         raise RuntimeError(
             f"NEAT configurado com "
             f"{configured_inputs} inputs. "
@@ -330,9 +280,7 @@ def _validate_configuration(
 
     if configured_outputs != 7:
         raise RuntimeError(
-            f"NEAT configurado com "
-            f"{configured_outputs} outputs. "
-            "Esperado: 7."
+            f"NEAT configurado com " f"{configured_outputs} outputs. " "Esperado: 7."
         )
 
     if feed_forward:

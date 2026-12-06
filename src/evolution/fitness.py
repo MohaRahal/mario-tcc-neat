@@ -44,9 +44,7 @@ def calculate_fitness(
         max_x - initial_x,
     )
 
-    fitness = float(
-        progress
-    )
+    fitness = float(progress)
 
     # ---------------------------------------------------------
     # CONCLUSÃO DA FASE
@@ -57,10 +55,7 @@ def calculate_fitness(
 
         # Pequeno refinamento comportamental:
         # menos saltos = fitness ligeiramente maior.
-        fitness -= (
-            jump_count
-            * JUMP_PENALTY
-        )
+        fitness -= jump_count * JUMP_PENALTY
 
         return fitness
 
@@ -69,17 +64,13 @@ def calculate_fitness(
     # ---------------------------------------------------------
 
     if death:
-        fitness -= (
-            DEATH_PENALTY
-        )
+        fitness -= DEATH_PENALTY
 
     # ---------------------------------------------------------
     # ESTAGNAÇÃO
     # ---------------------------------------------------------
 
     if stuck:
-        fitness -= (
-            STUCK_PENALTY
-        )
+        fitness -= STUCK_PENALTY
 
     return fitness

@@ -126,15 +126,16 @@ class _LegacyEnemyTracker:
             if enemy_type == 0:
                 continue
 
-            enemy_x = (
-                self._ram(self.ENEMY_X_PAGE_BASE + slot) * 256
-                + self._ram(self.ENEMY_X_SCREEN_BASE + slot)
+            enemy_x = self._ram(self.ENEMY_X_PAGE_BASE + slot) * 256 + self._ram(
+                self.ENEMY_X_SCREEN_BASE + slot
             )
             dx = float(enemy_x - mario_x)
             velocity_x = float(_signed_byte(self._ram(self.ENEMY_VX_BASE + slot)))
             velocity_y = float(_signed_byte(self._ram(self.ENEMY_VY_BASE + slot)))
             direction_raw = self._ram(self.ENEMY_DIRECTION_BASE + slot)
-            direction = 1.0 if direction_raw == 1 else -1.0 if direction_raw == 2 else 0.0
+            direction = (
+                1.0 if direction_raw == 1 else -1.0 if direction_raw == 2 else 0.0
+            )
             enemies.append(
                 _LegacyEnemyState(
                     active=1.0,
@@ -265,7 +266,9 @@ class ExperimentSensorSystem:
         self.profile = sensor_profile_for_inputs(num_inputs)
         self._current = SensorSystem(env) if self.profile.recurrent_spatial else None
         self._legacy = (
-            None if self.profile.recurrent_spatial else _LegacySensorSystem(env, self.profile)
+            None
+            if self.profile.recurrent_spatial
+            else _LegacySensorSystem(env, self.profile)
         )
         self.last_matrix = np.empty((0, 0), dtype=np.float32)
         self.mario_cell: tuple[int, int] | None = None

@@ -4,28 +4,18 @@ from src.environment.mario_env import create_mario_env
 from src.sensors.sensor_system import SensorSystem
 
 
-env = create_mario_env(
-    render_mode=None
-)
+env = create_mario_env(render_mode=None)
 
 try:
-    observation, info = env.reset(
-        seed=42
-    )
+    observation, info = env.reset(seed=42)
 
-    sensors = SensorSystem(
-        env
-    )
+    sensors = SensorSystem(env)
 
     sensors.reset()
 
-    vector = sensors.observe(
-        info
-    )
+    vector = sensors.observe(info)
 
-    matrix = sensors.spatial_matrix(
-        info
-    )
+    matrix = sensors.spatial_matrix(info)
 
     print(
         "Sensor size:",
@@ -44,11 +34,7 @@ try:
 
     print(
         "Valores da matriz:",
-        sorted(
-            set(
-                matrix.flatten().tolist()
-            )
-        ),
+        sorted(set(matrix.flatten().tolist())),
     )
 
     print()

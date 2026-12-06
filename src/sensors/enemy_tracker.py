@@ -62,36 +62,20 @@ class EnemyTracker:
         enemies: list[EnemyState] = []
 
         for slot in range(self.max_enemies):
-            active = self._read(
-                ENEMY_ACTIVE_BASE + slot
-            )
+            active = self._read(ENEMY_ACTIVE_BASE + slot)
 
             if active == 0:
                 continue
 
-            enemy_type = self._read(
-                ENEMY_TYPE_BASE + slot
-            )
+            enemy_type = self._read(ENEMY_TYPE_BASE + slot)
 
-            x_page = self._read(
-                ENEMY_X_PAGE_BASE + slot
-            )
+            x_page = self._read(ENEMY_X_PAGE_BASE + slot)
 
-            x_screen = self._read(
-                ENEMY_X_SCREEN_BASE + slot
-            )
+            x_screen = self._read(ENEMY_X_SCREEN_BASE + slot)
 
-            enemy_x = (
-                x_page * 256
-                + x_screen
-            )
+            enemy_x = x_page * 256 + x_screen
 
-            enemy_y = (
-                self._read(
-                    ENEMY_Y_SCREEN_BASE + slot
-                )
-                + 24
-            )
+            enemy_y = self._read(ENEMY_Y_SCREEN_BASE + slot) + 24
 
             enemies.append(
                 EnemyState(

@@ -12,40 +12,24 @@ EXPERIMENTS_DIR = Path("data/experiments")
 
 def load_metrics(experiment_name: str):
 
-    experiment_dir = (
-        EXPERIMENTS_DIR
-        / experiment_name
-    )
+    experiment_dir = EXPERIMENTS_DIR / experiment_name
 
-    metrics_path = (
-        experiment_dir
-        / "metrics"
-        / "training_metrics.csv"
-    )
+    metrics_path = experiment_dir / "metrics" / "training_metrics.csv"
 
-    plots_dir = (
-        experiment_dir
-        / "plots"
-    )
+    plots_dir = experiment_dir / "plots"
 
     if not experiment_dir.exists():
-        raise FileNotFoundError(
-            f"Experimento não encontrado: {experiment_dir}"
-        )
+        raise FileNotFoundError(f"Experimento não encontrado: {experiment_dir}")
 
     if not metrics_path.exists():
-        raise FileNotFoundError(
-            f"Arquivo de métricas não encontrado: {metrics_path}"
-        )
+        raise FileNotFoundError(f"Arquivo de métricas não encontrado: {metrics_path}")
 
     plots_dir.mkdir(
         parents=True,
         exist_ok=True,
     )
 
-    data = pd.read_csv(
-        metrics_path
-    )
+    data = pd.read_csv(metrics_path)
 
     return data, plots_dir
 
@@ -55,9 +39,7 @@ def plot_fitness(
     plots_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(10, 6)
-    )
+    plt.figure(figsize=(10, 6))
 
     plt.plot(
         data["generation"],
@@ -71,28 +53,17 @@ def plot_fitness(
         label="Fitness médio",
     )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Fitness"
-    )
+    plt.ylabel("Fitness")
 
-    plt.title(
-        "Evolução do fitness por geração"
-    )
+    plt.title("Evolução do fitness por geração")
 
     plt.legend()
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
-    output = (
-        plots_dir
-        / "fitness_evolution.png"
-    )
+    output = plots_dir / "fitness_evolution.png"
 
     plt.savefig(
         output,
@@ -110,9 +81,7 @@ def plot_network_complexity(
     plots_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(10, 6)
-    )
+    plt.figure(figsize=(10, 6))
 
     plt.plot(
         data["generation"],
@@ -126,28 +95,17 @@ def plot_network_complexity(
         label="Conexões",
     )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Quantidade"
-    )
+    plt.ylabel("Quantidade")
 
-    plt.title(
-        "Evolução da complexidade da rede"
-    )
+    plt.title("Evolução da complexidade da rede")
 
     plt.legend()
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
-    output = (
-        plots_dir
-        / "network_complexity.png"
-    )
+    output = plots_dir / "network_complexity.png"
 
     plt.savefig(
         output,
@@ -165,35 +123,22 @@ def plot_species(
     plots_dir: Path,
 ):
 
-    plt.figure(
-        figsize=(10, 6)
-    )
+    plt.figure(figsize=(10, 6))
 
     plt.plot(
         data["generation"],
         data["species_count"],
     )
 
-    plt.xlabel(
-        "Geração"
-    )
+    plt.xlabel("Geração")
 
-    plt.ylabel(
-        "Número de espécies"
-    )
+    plt.ylabel("Número de espécies")
 
-    plt.title(
-        "Quantidade de espécies por geração"
-    )
+    plt.title("Quantidade de espécies por geração")
 
-    plt.grid(
-        alpha=0.3
-    )
+    plt.grid(alpha=0.3)
 
-    output = (
-        plots_dir
-        / "species_evolution.png"
-    )
+    output = plots_dir / "species_evolution.png"
 
     plt.savefig(
         output,
@@ -209,10 +154,7 @@ def plot_species(
 def main():
 
     parser = argparse.ArgumentParser(
-        description=(
-            "Gera gráficos de um experimento "
-            "de treinamento NEAT."
-        )
+        description=("Gera gráficos de um experimento " "de treinamento NEAT.")
     )
 
     parser.add_argument(
@@ -223,9 +165,7 @@ def main():
 
     args = parser.parse_args()
 
-    data, plots_dir = load_metrics(
-        args.experiment
-    )
+    data, plots_dir = load_metrics(args.experiment)
 
     print()
     print("=" * 60)

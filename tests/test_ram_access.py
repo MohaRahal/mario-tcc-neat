@@ -3,15 +3,11 @@ from src.environment.mario_env import create_mario_env
 
 def main():
 
-    env = create_mario_env(
-        render_mode=None
-    )
+    env = create_mario_env(render_mode=None)
 
     try:
 
-        observation, info = env.reset(
-            seed=42
-        )
+        observation, info = env.reset(seed=42)
 
         print("=" * 60)
         print("TESTE DE ACESSO À RAM")
@@ -22,10 +18,7 @@ def main():
 
         while True:
 
-            print(
-                f"Wrapper {level}: "
-                f"{type(current).__name__}"
-            )
+            print(f"Wrapper {level}: " f"{type(current).__name__}")
 
             if hasattr(current, "ram"):
 
@@ -35,10 +28,7 @@ def main():
                 print("RAM ENCONTRADA!")
                 print(f"Tipo: {type(ram)}")
                 print(f"Tamanho: {len(ram)}")
-                print(
-                    f"Primeiros 20 bytes: "
-                    f"{ram[:20]}"
-                )
+                print(f"Primeiros 20 bytes: " f"{ram[:20]}")
 
                 break
 
