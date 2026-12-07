@@ -27,6 +27,7 @@ class MetricsReporter(neat.reporting.BaseReporter):
         self,
         output_path: str | Path,
     ):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.output_path = Path(output_path)
 
         self.output_path.parent.mkdir(
@@ -41,6 +42,7 @@ class MetricsReporter(neat.reporting.BaseReporter):
 
     def _create_file(self):
 
+        """Cria o arquivo CSV de metricas e escreve os nomes das colunas."""
         if self.output_path.exists():
             return
 
@@ -69,6 +71,7 @@ class MetricsReporter(neat.reporting.BaseReporter):
         self,
         generation,
     ):
+        """Armazena o indice e o horario inicial da geracao para calcular sua duracao."""
         self.generation = generation
         self.generation_start = time.perf_counter()
 
@@ -80,6 +83,7 @@ class MetricsReporter(neat.reporting.BaseReporter):
         best_genome,
     ):
 
+        """Calcula estatisticas da populacao avaliada e acrescenta uma linha ao CSV de metricas."""
         fitness_values = [
             genome.fitness
             for genome in population.values()

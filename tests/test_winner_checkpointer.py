@@ -9,7 +9,9 @@ from src.evolution.trainer import WinnerCheckpointer
 
 
 class WinnerCheckpointerTest(unittest.TestCase):
+    """Testa se o checkpoint disponibiliza o melhor genoma para avaliacao ao vivo."""
     def test_checkpoint_saves_best_genome_for_live_evaluation(self):
+        """Verifica que o checkpoint salva o melhor genoma para avaliacao ao vivo."""
         with tempfile.TemporaryDirectory() as temporary_dir:
             root = Path(temporary_dir)
             model_path = root / "winner.pkl"
@@ -38,6 +40,7 @@ class WinnerCheckpointerTest(unittest.TestCase):
             evaluated_generations = 0
 
             def evaluate(genomes, _config):
+                """Atribui aptidoes controladas aos genomas para verificar o salvamento do vencedor."""
                 nonlocal evaluated_generations
 
                 if evaluated_generations == 0:

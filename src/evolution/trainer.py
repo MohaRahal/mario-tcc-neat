@@ -25,6 +25,7 @@ EXPECTED_POPULATION = 300
 
 
 def validate_config(config) -> None:
+    """Confere se entradas, saidas, recorrencia e tamanho da populacao correspondem a arquitetura esperada."""
     num_inputs = config.genome_config.num_inputs
     num_outputs = config.genome_config.num_outputs
     feed_forward = config.genome_config.feed_forward
@@ -82,6 +83,7 @@ def create_experiment(
     config_source: Path,
     resume_from: Path | None = None,
 ) -> dict[str, Path]:
+    """Cria as pastas e os metadados do experimento e copia a configuracao usada."""
     experiment_dir = EXPERIMENTS_DIR / experiment_name
 
     if experiment_dir.exists():
@@ -168,6 +170,7 @@ def get_best_genome(
     statistics: neat.StatisticsReporter,
     population,
 ):
+    """Seleciona o genoma de maior aptidao nas estatisticas ou na populacao atual."""
     if statistics.most_fit_genomes:
         return max(
             statistics.most_fit_genomes,
@@ -190,6 +193,7 @@ def get_best_genome(
 
 
 def save_winner(genome, model_path: Path) -> None:
+    """Salva o genoma em arquivo temporario e substitui o arquivo final de forma atomica."""
     temporary_path = model_path.with_name(f".{model_path.name}.tmp")
 
     try:
@@ -206,7 +210,9 @@ def save_winner(genome, model_path: Path) -> None:
 
 
 class WinnerCheckpointer(neat.Checkpointer):
+    """Representa o estado e o comportamento da classe WinnerCheckpointer."""
     def __init__(self, model_path: Path, **kwargs):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         super().__init__(**kwargs)
         self.model_path = model_path
         self.best_genome = None
@@ -218,6 +224,7 @@ class WinnerCheckpointer(neat.Checkpointer):
         species_set,
         best_genome,
     ) -> None:
+        """Calcula estatisticas da populacao avaliada e acrescenta uma linha ao CSV de metricas."""
         if self.best_genome is None or best_genome.fitness > self.best_genome.fitness:
             self.best_genome = best_genome
 
@@ -228,6 +235,7 @@ class WinnerCheckpointer(neat.Checkpointer):
         species_set,
         generation,
     ) -> None:
+        """Salva o checkpoint da populacao e o melhor genoma no arquivo winner.pkl."""
         super().save_checkpoint(
             config,
             population,
@@ -246,6 +254,7 @@ def train(
     workers: int | None = None,
     resume_from: str | Path | None = None,
 ):
+    """Prepara e executa o treinamento NEAT, incluindo retomada, metricas e checkpoints."""
     if generations < 1:
         raise ValueError("A quantidade de gerações deve ser " "maior ou igual a 1.")
 

@@ -2,6 +2,7 @@ from src.evolution.trainer import train
 
 
 def main():
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     train(
         experiment_name="Final",
         generations=2640,

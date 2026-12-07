@@ -25,10 +25,12 @@ ENEMY_REL_Y_BASE = 0x03B9
 
 
 def ram(env, address: int) -> int:
+    """Acessa e devolve o valor armazenado no endereco de RAM indicado."""
     return int(env.unwrapped.ram[address])
 
 
 def read_enemy(env, index: int) -> dict:
+    """Le os campos de memoria de um slot de inimigo e os devolve em um dicionario."""
     x_page = ram(env, ENEMY_X_LEVEL_BASE + index)
     x_screen = ram(env, ENEMY_X_SCREEN_BASE + index)
 
@@ -57,6 +59,7 @@ def signed_byte(value: int) -> int:
 
 
 def main():
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     env = create_mario_env(render_mode=None)
 
     try:

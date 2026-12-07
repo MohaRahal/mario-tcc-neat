@@ -56,6 +56,7 @@ BLOCK_TILES = {
 
 @dataclass
 class EnvironmentState:
+    """Representa o estado e o comportamento da classe EnvironmentState."""
     ground_count: float
     pipe_count: float
     brick_count: float
@@ -70,6 +71,7 @@ class EnvironmentState:
         self,
     ) -> list[float]:
 
+        """Converte os campos do objeto em uma lista numerica na ordem esperada pelo consumidor."""
         return [
             self.ground_count,
             self.pipe_count,
@@ -84,16 +86,19 @@ class EnvironmentState:
 
 class EnvironmentSensors:
 
+    """Representa o estado e o comportamento da classe EnvironmentSensors."""
     def __init__(
         self,
         env,
     ):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.env = env
 
     def _read_tiles(
         self,
     ) -> list[int]:
 
+        """Le da RAM os valores correspondentes a grade atual de tiles."""
         ram = self.env.unwrapped.ram
 
         return [
@@ -108,6 +113,7 @@ class EnvironmentSensors:
         self,
     ) -> EnvironmentState:
 
+        """Produz a observacao numerica do ambiente no formato esperado pelo perfil de sensores."""
         tiles = self._read_tiles()
 
         ground_count = 0

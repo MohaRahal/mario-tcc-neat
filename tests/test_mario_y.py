@@ -3,6 +3,7 @@ from src.environment.mario_env import create_mario_env
 
 def get_base_env(env):
 
+    """Localiza ou devolve o elemento solicitado a partir dos dados recebidos."""
     current = env
 
     while True:
@@ -18,6 +19,7 @@ def get_base_env(env):
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     env = create_mario_env(render_mode=None)
 
     try:

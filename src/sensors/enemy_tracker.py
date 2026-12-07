@@ -14,6 +14,7 @@ ENEMY_Y_SCREEN_BASE = 0x00CF
 
 @dataclass(frozen=True)
 class EnemyState:
+    """Representa o estado e o comportamento da classe EnemyState."""
     slot: int
     enemy_type: int
     x: int
@@ -33,11 +34,13 @@ class EnemyTracker:
     """
 
     def __init__(self, env, max_enemies: int = MAX_ENEMIES):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.env = env
         self.max_enemies = max_enemies
         self.base_env = self._find_base_env()
 
     def _find_base_env(self):
+        """Percorre os wrappers ate encontrar o ambiente que expoe a memoria RAM."""
         current = self.env
 
         while True:
@@ -53,12 +56,15 @@ class EnemyTracker:
 
     @property
     def ram(self):
+        """Acessa e devolve o valor armazenado no endereco de RAM indicado."""
         return self.base_env.ram
 
     def _read(self, address: int) -> int:
+        """Le e converte para inteiro o valor no endereco de memoria indicado."""
         return int(self.ram[address])
 
     def get_enemies(self) -> list[EnemyState]:
+        """Le os slots ativos na RAM e devolve tipo e posicao dos inimigos encontrados."""
         enemies: list[EnemyState] = []
 
         for slot in range(self.max_enemies):

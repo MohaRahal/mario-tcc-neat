@@ -23,6 +23,7 @@ def get_sensor_configuration(
     num_inputs: int,
 ) -> tuple[bool, bool]:
 
+    """Identifica a configuracao de sensores compativel com o modelo informado."""
     if num_inputs == 62:
         return False, False
 
@@ -77,6 +78,7 @@ def print_termination_debug(
     truncated: bool,
 ) -> None:
 
+    """Formata e apresenta os dados solicitados no terminal."""
     print()
     print("=" * 70)
 
@@ -107,6 +109,7 @@ def evaluate_winner(
     experiment_name: str,
 ) -> dict:
 
+    """Executa um episodio controlado com o modelo vencedor e coleta seus resultados."""
     experiment_dir = EXPERIMENTS_DIR / experiment_name
 
     config_path = experiment_dir / "config" / "neat-config.ini"
@@ -342,6 +345,7 @@ def save_results(
     results: list[dict],
 ) -> Path:
 
+    """Grava os resultados do benchmark nos arquivos de saida."""
     OUTPUT_DIR.mkdir(
         parents=True,
         exist_ok=True,
@@ -391,6 +395,7 @@ def print_result(
     result: dict,
 ) -> None:
 
+    """Formata e exibe no terminal o resultado de um benchmark individual."""
     print()
     print("-" * 70)
 
@@ -425,6 +430,7 @@ def print_comparison(
     results: list[dict],
 ) -> None:
 
+    """Exibe a comparacao consolidada dos resultados do benchmark."""
     print()
     print("=" * 110)
 
@@ -468,6 +474,7 @@ def print_comparison(
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     parser = argparse.ArgumentParser(
         description=(
             "Avalia os winners dos experimentos "

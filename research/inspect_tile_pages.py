@@ -81,6 +81,7 @@ def read_page(env, page: int) -> list[list[int]]:
 
 def print_page(grid: list[list[int]]) -> None:
 
+    """Imprime os valores de uma pagina de tiles de forma tabular."""
     for row in grid:
 
         print(" ".join(TILE_SYMBOLS.get(value, "?") for value in row))
@@ -88,6 +89,7 @@ def print_page(grid: list[list[int]]) -> None:
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     env = create_mario_env(render_mode=None)
 
     try:

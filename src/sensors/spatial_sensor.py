@@ -4,6 +4,7 @@ import numpy as np
 
 
 class SpatialSensor:
+    """Representa o estado e o comportamento da classe SpatialSensor."""
     TILE_SIZE = 16
 
     TILE_MEMORY_START = 0x0500
@@ -26,6 +27,7 @@ class SpatialSensor:
         up: int = RADIUS,
         down: int = RADIUS,
     ):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.env = env
 
         self.left = left
@@ -36,6 +38,7 @@ class SpatialSensor:
         self.base_env = self._find_base_env()
 
     def _find_base_env(self):
+        """Percorre os wrappers ate encontrar o ambiente que expoe a memoria RAM."""
         current = self.env
 
         while True:
@@ -51,21 +54,26 @@ class SpatialSensor:
 
     @property
     def ram(self):
+        """Acessa e devolve o valor armazenado no endereco de RAM indicado."""
         return self.base_env.ram
 
     @property
     def rows(self) -> int:
+        """Devolve o numero de linhas da janela espacial."""
         return self.up + self.down + 1
 
     @property
     def columns(self) -> int:
+        """Devolve o numero de colunas da janela espacial."""
         return self.left + self.right + 1
 
     @property
     def size(self) -> int:
+        """Devolve a quantidade de valores produzidos pelo sensor."""
         return self.rows * self.columns
 
     def get_mario_position(self) -> tuple[int, int]:
+        """Le da RAM as coordenadas horizontais e verticais de Mario."""
         mario_x = int(self.ram[0x6D]) * 256 + int(self.ram[0x86])
 
         mario_y = int(self.ram[0x03B8]) + 16
@@ -79,6 +87,7 @@ class SpatialSensor:
         dx: int,
         dy: int,
     ) -> float:
+        """Converte coordenadas relativas a Mario em endereco de tile e indica se a celula e solida."""
         x = mario_x + dx + 8
 
         y = mario_y + dy - 16
@@ -107,6 +116,7 @@ class SpatialSensor:
         return self.EMPTY
 
     def observe(self, info: dict) -> np.ndarray:
+        """Produz a observacao numerica do ambiente no formato esperado pelo perfil de sensores."""
         mario_x, mario_y = self.get_mario_position()
 
         values: list[float] = []
@@ -145,6 +155,7 @@ class SpatialSensor:
         return vector
 
     def matrix(self, info: dict) -> np.ndarray:
+        """Monta a matriz espacial de observacao e inclui as posicoes dos inimigos."""
         return self.observe(info).reshape(
             self.rows,
             self.columns,

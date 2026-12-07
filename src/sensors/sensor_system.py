@@ -28,6 +28,7 @@ class SensorSystem:
     """
 
     def __init__(self, env):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.env = env
 
         self.spatial_sensor = SpatialSensor(env)
@@ -35,6 +36,7 @@ class SensorSystem:
 
     @property
     def size(self) -> int:
+        """Devolve a quantidade de valores produzidos pelo sensor."""
         return self.spatial_sensor.size
 
     def reset(self) -> None:
@@ -47,6 +49,7 @@ class SensorSystem:
         pass
 
     def observe(self, info: dict) -> np.ndarray:
+        """Produz a observacao numerica do ambiente no formato esperado pelo perfil de sensores."""
         matrix = self.matrix(info)
 
         vector = matrix.flatten().astype(np.float32)
@@ -59,6 +62,7 @@ class SensorSystem:
         return vector
 
     def matrix(self, info: dict) -> np.ndarray:
+        """Monta a matriz espacial de observacao e inclui as posicoes dos inimigos."""
         matrix = self.spatial_sensor.matrix(info).copy()
 
         mario_x, mario_y = self.spatial_sensor.get_mario_position()

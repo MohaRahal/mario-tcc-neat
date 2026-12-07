@@ -46,6 +46,7 @@ NEGATIVE = (91, 105, 235)
 
 @dataclass
 class Session:
+    """Representa o estado e o comportamento da classe Session."""
     observation: np.ndarray
     info: dict
     initial_x: int
@@ -75,6 +76,7 @@ class Session:
 
 @dataclass
 class ViewerState:
+    """Representa o estado e o comportamento da classe ViewerState."""
     paused: bool = False
     restart_requested: bool = False
     quit_requested: bool = False
@@ -85,6 +87,7 @@ class ViewerState:
 
 @dataclass(frozen=True)
 class ModelChoice:
+    """Representa o estado e o comportamento da classe ModelChoice."""
     experiment: str
     model_path: Path
     config_path: Path
@@ -93,6 +96,7 @@ class ModelChoice:
 
 @dataclass
 class SelectorState:
+    """Representa o estado e o comportamento da classe SelectorState."""
     choices: list[ModelChoice] = field(default_factory=list)
     selected: int = 0
     offset: int = 0
@@ -104,6 +108,7 @@ class SelectorState:
 
 
 def _open_fullscreen_window(name: str) -> tuple[int, int]:
+    """Abre uma janela em tela cheia e devolve as dimensoes reais da exibicao."""
     width, height = _screen_size()
     cv2.namedWindow(name, cv2.WINDOW_NORMAL)
     cv2.setWindowProperty(name, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
@@ -111,6 +116,7 @@ def _open_fullscreen_window(name: str) -> tuple[int, int]:
 
 
 def _screen_size() -> tuple[int, int]:
+    """Detecta a resolucao da tela, usando o tamanho do painel como alternativa."""
     try:
         import ctypes
 
@@ -125,12 +131,14 @@ def _screen_size() -> tuple[int, int]:
 
 
 def _fit_to_display(canvas: np.ndarray, display_size: tuple[int, int]) -> np.ndarray:
+    """Redimensiona a imagem do painel para caber na resolucao da tela."""
     if display_size == (WINDOW_WIDTH, WINDOW_HEIGHT):
         return canvas
     return cv2.resize(canvas, display_size, interpolation=cv2.INTER_LINEAR)
 
 
 def _canvas_point(x: int, y: int, display_size: tuple[int, int]) -> tuple[int, int]:
+    """Converte coordenadas da janela para coordenadas internas do painel."""
     display_width, display_height = display_size
     return (
         int(x * WINDOW_WIDTH / display_width),
@@ -144,7 +152,7 @@ def watch(
     config_path: str | Path | None = None,
     env_id: str = DEFAULT_ENV_ID,
 ) -> None:
-    """Executa um genome e mostra jogo, sensores e rede em tempo real."""
+    """Carrega o modelo selecionado e exibe o jogo, os sensores e a rede em tempo real."""
     if not experiment_name and not model_path:
         choice = _choose_model()
         if choice is None:
@@ -219,6 +227,7 @@ def watch(
 
 
 def _discover_models() -> list[ModelChoice]:
+    """Procura modelos vencedores e prepara as opcoes do seletor."""
     choices: list[ModelChoice] = []
     if not EXPERIMENTS_DIR.exists():
         return choices
@@ -247,6 +256,7 @@ def _discover_models() -> list[ModelChoice]:
 
 
 def _choose_model() -> ModelChoice | None:
+    """Abre o seletor visual e devolve o modelo escolhido ou None se cancelado."""
     state = SelectorState(choices=_discover_models())
     state.display_size = _open_fullscreen_window(SELECTOR_WINDOW)
     cv2.setMouseCallback(SELECTOR_WINDOW, _on_selector_mouse, state)
@@ -274,6 +284,7 @@ def _choose_model() -> ModelChoice | None:
 
 
 def _refresh_choices(state: SelectorState) -> None:
+    """Atualiza a lista de modelos disponiveis no seletor."""
     selected_path = (
         state.choices[state.selected].model_path
         if state.choices and state.selected < len(state.choices)
@@ -295,6 +306,7 @@ def _refresh_choices(state: SelectorState) -> None:
 
 
 def _render_model_selector(state: SelectorState) -> np.ndarray:
+    """Desenha a tela de selecao de modelos e devolve a imagem resultante."""
     canvas = np.full((WINDOW_HEIGHT, WINDOW_WIDTH, 3), BACKGROUND, dtype=np.uint8)
     _text(canvas, "MARIO NEAT • ESCOLHA O AGENTE", (64, 58), 0.9, TEXT, 2)
     _text(
@@ -362,6 +374,7 @@ def _render_model_selector(state: SelectorState) -> np.ndarray:
 
 
 def _draw_selector_buttons(canvas: np.ndarray, state: SelectorState) -> None:
+    """Desenha os botoes para carregar um modelo ou atualizar a lista."""
     specs = [
         ("load", "CARREGAR [ENTER]", 850, 728, 190, bool(state.choices)),
         ("refresh", "ATUALIZAR [R]", 1052, 728, 170, True),
@@ -388,6 +401,7 @@ def _draw_selector_buttons(canvas: np.ndarray, state: SelectorState) -> None:
 def _on_selector_mouse(
     event: int, x: int, y: int, _flags: int, state: SelectorState
 ) -> None:
+    """Trata o evento recebido e atualiza o estado correspondente."""
     if event not in (cv2.EVENT_LBUTTONUP, cv2.EVENT_LBUTTONDBLCLK):
         return
     x, y = _canvas_point(x, y, state.display_size)
@@ -405,6 +419,7 @@ def _on_selector_mouse(
 
 
 def _handle_selector_key(key: int, state: SelectorState) -> None:
+    """Trata o evento recebido e atualiza o estado correspondente."""
     if key in (27, ord("q")):
         state.quit_requested = True
     elif key in (13, 10):
@@ -420,6 +435,7 @@ def _handle_selector_key(key: int, state: SelectorState) -> None:
 
 
 def _run_selector_control(name: str, state: SelectorState) -> None:
+    """Aplica a acao do controle escolhido na interface de selecao de modelos."""
     if name == "load" and state.choices:
         state.load_requested = True
     elif name == "refresh":
@@ -429,6 +445,7 @@ def _run_selector_control(name: str, state: SelectorState) -> None:
 
 
 def _keep_selection_visible(state: SelectorState) -> None:
+    """Ajusta a rolagem para manter o modelo selecionado dentro da lista visivel."""
     visible_count = 13
     if state.selected < state.offset:
         state.offset = state.selected
@@ -443,6 +460,7 @@ def _resolve_paths(
     model_path: str | Path | None,
     config_path: str | Path | None,
 ) -> tuple[Path, Path, str]:
+    """Resolve os caminhos dos arquivos de configuracao e do modelo."""
     if not experiment_name and not model_path:
         raise ValueError("Informe --experiment ou --model.")
     if experiment_name:
@@ -467,6 +485,7 @@ def _resolve_paths(
 
 
 def _validate_paths(config_path: Path, model_path: Path) -> None:
+    """Confere se os arquivos necessarios existem antes de iniciar a visualizacao."""
     if not model_path.is_file():
         raise FileNotFoundError(f"Modelo não encontrado: {model_path}")
     if not config_path.is_file():
@@ -476,6 +495,7 @@ def _validate_paths(config_path: Path, model_path: Path) -> None:
 
 
 def _validate_neat_config(config) -> None:
+    """Confere se a configuracao NEAT e compativel com o modelo carregado."""
     num_inputs = config.genome_config.num_inputs
     num_outputs = config.genome_config.num_outputs
     if num_inputs <= 0:
@@ -489,6 +509,7 @@ def _validate_neat_config(config) -> None:
 
 
 def _reset_session(env, sensors: ExperimentSensorSystem, network) -> Session:
+    """Reinicia ambiente, sensores e rede para iniciar uma sessao de avaliacao."""
     observation, info = env.reset(seed=SEED)
     sensors.reset()
     if hasattr(network, "reset"):
@@ -504,6 +525,7 @@ def _advance_one_frame(
     network,
     action_repeat: int = ACTION_REPEAT,
 ) -> None:
+    """Executa a proxima decisao do agente e atualiza o estado e as metricas da sessao."""
     if session.repeat_left <= 0:
         session.inputs = sensors.observe(session.info)
         session.perception = sensors.last_matrix
@@ -561,6 +583,7 @@ def _advance_one_frame(
 def _render_dashboard(
     session: Session, state: ViewerState, genome, config, network, display_name: str
 ) -> np.ndarray:
+    """Compoe a tela com jogo, sensores, metricas e rede neural."""
     canvas = np.full((WINDOW_HEIGHT, WINDOW_WIDTH, 3), BACKGROUND, dtype=np.uint8)
     _text(canvas, "MARIO NEAT • PAINEL DO AGENTE", (22, 36), 0.72, TEXT, 2)
     _text(canvas, display_name, (420, 36), 0.55, MUTED)
@@ -600,6 +623,7 @@ def _render_dashboard(
 def _draw_game_overlay(
     canvas: np.ndarray, session: Session, state: ViewerState
 ) -> None:
+    """Desenha informacoes de estado sobre a imagem do jogo."""
     gx, gy, gw, _ = GAME_RECT
     cv2.rectangle(canvas, (gx, gy), (gx + gw, gy + 43), (10, 13, 20), -1)
     status = "PAUSADO" if state.paused else session.status.upper()
@@ -630,6 +654,7 @@ def _draw_game_overlay(
 def _draw_sensor_grid(
     canvas: np.ndarray, matrix: np.ndarray, origin: tuple[int, int]
 ) -> None:
+    """Desenha na tela a matriz de valores espaciais observada pelo agente."""
     ox, oy = origin
     rows, columns = matrix.shape
     if not rows or not columns:
@@ -655,6 +680,7 @@ def _draw_sensor_grid(
 def _draw_metrics(
     canvas: np.ndarray, session: Session, origin: tuple[int, int]
 ) -> None:
+    """Desenha os indicadores atuais da sessao de avaliacao."""
     x, y = origin
     action = "+".join(SIMPLE_MOVEMENT[session.action])
     rows = [
@@ -678,6 +704,7 @@ def _draw_network(
     session: Session,
     rect: tuple[int, int, int, int],
 ) -> None:
+    """Desenha a rede neural e seus valores de ativacao."""
     x, y, w, _h = rect
     _text(
         canvas,
@@ -723,12 +750,14 @@ def _draw_network(
 
 
 def _activation_color(value: float) -> tuple[int, int, int]:
+    """Converte um valor de ativacao em uma cor para a visualizacao."""
     intensity = min(1.0, abs(float(value)))
     base = POSITIVE if value >= 0 else NEGATIVE
     return tuple(int(45 * (1 - intensity) + channel * intensity) for channel in base)
 
 
 def _draw_controls(canvas: np.ndarray, state: ViewerState) -> None:
+    """Desenha as instrucoes de controle da interface."""
     specs = [
         (
             "pause",
@@ -752,6 +781,7 @@ def _draw_controls(canvas: np.ndarray, state: ViewerState) -> None:
 
 
 def _on_mouse(event: int, x: int, y: int, _flags: int, state: ViewerState) -> None:
+    """Trata eventos do mouse na janela de visualizacao."""
     if event != cv2.EVENT_LBUTTONUP:
         return
     x, y = _canvas_point(x, y, state.display_size)
@@ -762,6 +792,7 @@ def _on_mouse(event: int, x: int, y: int, _flags: int, state: ViewerState) -> No
 
 
 def _handle_key(key: int, state: ViewerState) -> None:
+    """Atualiza o estado da interface conforme a tecla pressionada."""
     if key in (27, ord("q")):
         state.quit_requested = True
     elif key == ord(" "):
@@ -773,6 +804,7 @@ def _handle_key(key: int, state: ViewerState) -> None:
 
 
 def _run_control(name: str, state: ViewerState) -> None:
+    """Aplica o comando selecionado para pausar, reiniciar ou encerrar a sessao."""
     if name == "pause":
         state.paused = not state.paused
     elif name == "restart":
@@ -785,6 +817,7 @@ def _run_control(name: str, state: ViewerState) -> None:
 
 
 def _panel(canvas: np.ndarray, rect: tuple[int, int, int, int], title: str) -> None:
+    """Desenha um painel com borda e titulo na tela do visualizador."""
     x, y, w, h = rect
     cv2.rectangle(canvas, (x, y), (x + w, y + h), PANEL, -1)
     cv2.rectangle(canvas, (x, y), (x + w, y + h), PANEL_BORDER, 1)
@@ -799,6 +832,7 @@ def _text(
     color: tuple[int, int, int],
     thickness: int = 1,
 ) -> None:
+    """Desenha uma linha de texto com posicao, escala, cor e espessura configuraveis."""
     cv2.putText(
         image,
         value,
@@ -812,10 +846,12 @@ def _text(
 
 
 def _is_level_clear(info: dict) -> bool:
+    """Retorna se o ambiente indica que Mario concluiu a fase."""
     return bool(info.get("flag_get", False) or info.get("clear", False))
 
 
 def _is_dead(info: dict) -> bool:
+    """Retorna se o ambiente indica que Mario morreu."""
     return bool(
         info.get("death", False)
         or info.get("is_dead", False)
@@ -824,6 +860,7 @@ def _is_dead(info: dict) -> bool:
 
 
 def _print_result(name: str, genome, session: Session) -> None:
+    """Formata e apresenta os dados solicitados no terminal."""
     print("\n" + "=" * 64)
     print(f"RESULTADO • {name}")
     print("=" * 64)
@@ -835,6 +872,7 @@ def _print_result(name: str, genome, session: Session) -> None:
 
 
 def _build_parser() -> argparse.ArgumentParser:
+    """Cria o analisador dos argumentos de linha de comando."""
     parser = argparse.ArgumentParser(
         description="Visualiza um agente NEAT jogando e sua atividade neural."
     )
@@ -854,6 +892,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     args = _build_parser().parse_args()
     watch(args.experiment, args.model, args.config, args.env)
 

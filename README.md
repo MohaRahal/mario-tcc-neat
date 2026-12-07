@@ -58,3 +58,12 @@ MarioTCC/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
+## Documentacao detalhada
+
+- [Arquitetura e fluxo do programa](docs/architecture.md)
+- [Sensores e formato das observacoes](docs/sensors.md)
+- [Calculo da aptidao](docs/fitness.md)
+- [Parametros do NEAT](docs/neat-config.md)
+- [Estrutura dos experimentos e resultados](docs/experiments.md)
+
+As funcoes e os metodos Python tambem possuem docstrings em seus arquivos, explicando a responsabilidade de cada operacao.

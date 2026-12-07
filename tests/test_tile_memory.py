@@ -14,6 +14,7 @@ TILE_SIZE = 16
 
 def get_base_env(env):
 
+    """Localiza ou devolve o elemento solicitado a partir dos dados recebidos."""
     current = env
 
     while True:
@@ -34,6 +35,7 @@ def get_tile(
     column: int,
 ):
 
+    """Calcula o endereco de RAM de um tile a partir da pagina, linha e coluna."""
     address = TILE_MEMORY_START + page * PAGE_SIZE + row * COLUMNS + column
 
     return int(ram[address])
@@ -46,6 +48,7 @@ def print_page(
     mario_row: int | None = None,
 ):
 
+    """Imprime os valores de uma pagina de tiles de forma tabular."""
     print()
     print("=" * 60)
     print(f"PÁGINA {page}")
@@ -78,6 +81,7 @@ def print_page(
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     env = create_mario_env(render_mode=None)
 
     try:

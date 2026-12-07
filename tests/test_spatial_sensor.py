@@ -4,6 +4,7 @@ from src.sensors.spatial_sensor import SpatialSensor
 
 def print_matrix(matrix):
 
+    """Exibe a matriz de sensores em formato legivel no terminal."""
     for row in matrix:
 
         line = ""
@@ -20,6 +21,7 @@ def print_matrix(matrix):
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     print("INICIANDO TESTE...")
 
     env = create_mario_env(render_mode=None)

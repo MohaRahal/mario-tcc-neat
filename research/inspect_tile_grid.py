@@ -21,6 +21,7 @@ TILE_SYMBOLS = {
 
 
 def read_tiles(env):
+    """Le da RAM os valores da grade de tiles do ambiente."""
     ram = env.unwrapped.ram
 
     return [int(ram[address]) for address in range(TILE_START, TILE_END + 1)]
@@ -43,6 +44,7 @@ def print_grid(tiles):
 
 
 def main():
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     env = create_mario_env(render_mode=None)
 
     try:

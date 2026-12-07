@@ -12,6 +12,7 @@ EXPERIMENTS_DIR = Path("data/experiments")
 
 def load_metrics(experiment_name: str):
 
+    """Carrega do CSV as metricas registradas para o experimento."""
     experiment_dir = EXPERIMENTS_DIR / experiment_name
 
     metrics_path = experiment_dir / "metrics" / "training_metrics.csv"
@@ -39,6 +40,7 @@ def plot_fitness(
     plots_dir: Path,
 ):
 
+    """Gera um grafico de evolucao da aptidao a partir das metricas do experimento."""
     plt.figure(figsize=(10, 6))
 
     plt.plot(
@@ -81,6 +83,7 @@ def plot_network_complexity(
     plots_dir: Path,
 ):
 
+    """Gera um grafico da complexidade da rede a partir das metricas."""
     plt.figure(figsize=(10, 6))
 
     plt.plot(
@@ -123,6 +126,7 @@ def plot_species(
     plots_dir: Path,
 ):
 
+    """Gera um grafico da quantidade de especies por geracao."""
     plt.figure(figsize=(10, 6))
 
     plt.plot(
@@ -153,6 +157,7 @@ def plot_species(
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     parser = argparse.ArgumentParser(
         description=("Gera gráficos de um experimento " "de treinamento NEAT.")
     )

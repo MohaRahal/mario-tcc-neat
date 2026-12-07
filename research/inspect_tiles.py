@@ -60,12 +60,14 @@ TILE_NAMES = {
 
 
 def read_tile_ram(env) -> list[int]:
+    """Le o intervalo de RAM usado para representar os tiles da fase."""
     ram = env.unwrapped.ram
 
     return [int(ram[address]) for address in range(TILE_START, TILE_END + 1)]
 
 
 def main():
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     env = create_mario_env(render_mode=None)
 
     try:

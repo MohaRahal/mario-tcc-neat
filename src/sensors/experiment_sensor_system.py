@@ -17,6 +17,7 @@ PREVIOUS_ACTION_COUNT = 7
 
 @dataclass(frozen=True)
 class SensorProfile:
+    """Representa o estado e o comportamento da classe SensorProfile."""
     num_inputs: int
     label: str
     include_spatial: bool = False
@@ -54,6 +55,7 @@ SENSOR_PROFILES = {
 
 
 def sensor_profile_for_inputs(num_inputs: int) -> SensorProfile:
+    """Localiza o perfil historico de sensores compativel com a quantidade de entradas."""
     try:
         return SENSOR_PROFILES[num_inputs]
     except KeyError as exc:
@@ -65,11 +67,13 @@ def sensor_profile_for_inputs(num_inputs: int) -> SensorProfile:
 
 
 def _signed_byte(value: int) -> int:
+    """Converte um byte sem sinal para um inteiro com sinal no intervalo -128 a 127."""
     return value - 256 if value >= 128 else value
 
 
 @dataclass(frozen=True)
 class _LegacyEnemyState:
+    """Representa o estado e o comportamento da classe _LegacyEnemyState."""
     active: float
     enemy_type: float
     dx: float
@@ -79,6 +83,7 @@ class _LegacyEnemyState:
     approach_risk: float
 
     def to_vector(self) -> list[float]:
+        """Converte os campos do objeto em uma lista numerica na ordem esperada pelo consumidor."""
         return [
             self.active,
             self.enemy_type,
@@ -91,7 +96,7 @@ class _LegacyEnemyState:
 
 
 class _LegacyEnemyTracker:
-    """Leitura de inimigos usada pelos experimentos de 37 a 70 entradas."""
+    """Le inimigos da RAM para os perfis historicos com ate 70 entradas."""
 
     ENEMY_TYPE_BASE = 0x0016
     ENEMY_DIRECTION_BASE = 0x0046
@@ -101,13 +106,16 @@ class _LegacyEnemyTracker:
     ENEMY_VY_BASE = 0x00A0
 
     def __init__(self, env):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.env = env
 
     def _ram(self, address: int) -> int:
+        """Le e devolve como inteiro o byte armazenado no endereco indicado."""
         return int(self.env.unwrapped.ram[address])
 
     @staticmethod
     def _approach_risk(dx: float, enemy_vx: float, mario_vx: float) -> float:
+        """Estima o risco de aproximacao entre Mario e um inimigo usando posicoes e velocidades."""
         relative_velocity = enemy_vx - mario_vx
         if dx * relative_velocity >= 0:
             return 0.0
@@ -120,6 +128,7 @@ class _LegacyEnemyTracker:
     def get_enemies(
         self, mario_x: float, mario_vx: float = 0.0
     ) -> list[_LegacyEnemyState]:
+        """Le os slots ativos na RAM e devolve tipo e posicao dos inimigos encontrados."""
         enemies: list[_LegacyEnemyState] = []
         for slot in range(MAX_ENEMIES):
             enemy_type = self._ram(self.ENEMY_TYPE_BASE + slot)
@@ -153,9 +162,10 @@ class _LegacyEnemyTracker:
 
 
 class _LegacySensorSystem:
-    """Implementacao preservada das arquiteturas feed-forward historicas."""
+    """Implementa os vetores de sensores usados pelas arquiteturas antigas."""
 
     def __init__(self, env, profile: SensorProfile):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.env = env
         self.profile = profile
         self.enemy_tracker = _LegacyEnemyTracker(env)
@@ -172,21 +182,25 @@ class _LegacySensorSystem:
 
     @property
     def size(self) -> int:
+        """Devolve a quantidade de valores produzidos pelo sensor."""
         return self.profile.num_inputs
 
     def reset(self) -> None:
+        """Reinicializa o estado interno para iniciar um novo episodio ou observacao."""
         self.max_x_seen = None
         self.steps_without_progress = 0
         self.previous_action = None
         self.last_matrix = np.empty((0, 0), dtype=np.float32)
 
     def set_previous_action(self, action: int) -> None:
+        """Guarda a acao anterior para inclui-la na proxima observacao quando necessario."""
         if self.profile.include_previous_action:
             if not 0 <= action < PREVIOUS_ACTION_COUNT:
                 raise ValueError(f"Acao invalida: {action}.")
             self.previous_action = action
 
     def observe(self, info: dict) -> np.ndarray:
+        """Produz a observacao numerica do ambiente no formato esperado pelo perfil de sensores."""
         mario = MarioState.read(self.env, info)
         values = mario.to_vector()
 
@@ -228,6 +242,7 @@ class _LegacySensorSystem:
         return self._normalize(vector, enemy_width)
 
     def _stagnation_ratio(self, info: dict, mario_x: int) -> float:
+        """Calcula a proporcao de passos recentes em que Mario permaneceu sem avancar."""
         current_x = int(info.get("x_pos", mario_x))
         if self.max_x_seen is None or current_x > self.max_x_seen:
             self.max_x_seen = current_x
@@ -239,6 +254,7 @@ class _LegacySensorSystem:
         )
 
     def _normalize(self, vector: np.ndarray, enemy_width: int) -> np.ndarray:
+        """Normaliza os valores da observacao para a escala definida pelo perfil de sensores."""
         result = vector.copy()
         result[0] = np.clip(result[0] / 4096.0, 0.0, 1.0)
         result[1] = np.clip(result[1] / 255.0, 0.0, 1.0)
@@ -260,9 +276,10 @@ class _LegacySensorSystem:
 
 
 class ExperimentSensorSystem:
-    """Seleciona o pipeline sensorial que corresponde ao modelo salvo."""
+    """Seleciona o pipeline de sensores compativel com a quantidade de entradas do modelo."""
 
     def __init__(self, env, num_inputs: int):
+        """Inicializa o objeto com os recursos e parametros recebidos."""
         self.profile = sensor_profile_for_inputs(num_inputs)
         self._current = SensorSystem(env) if self.profile.recurrent_spatial else None
         self._legacy = (
@@ -275,13 +292,16 @@ class ExperimentSensorSystem:
 
     @property
     def size(self) -> int:
+        """Devolve a quantidade de valores produzidos pelo sensor."""
         return self.profile.num_inputs
 
     @property
     def label(self) -> str:
+        """Devolve o nome do perfil sensorial selecionado para o modelo."""
         return self.profile.label
 
     def reset(self) -> None:
+        """Reinicializa o estado interno para iniciar um novo episodio ou observacao."""
         if self._current is not None:
             self._current.reset()
         if self._legacy is not None:
@@ -290,6 +310,7 @@ class ExperimentSensorSystem:
         self.mario_cell = None
 
     def observe(self, info: dict) -> np.ndarray:
+        """Produz a observacao numerica do ambiente no formato esperado pelo perfil de sensores."""
         if self._current is not None:
             self.last_matrix = self._current.matrix(info).astype(np.float32, copy=True)
             self.mario_cell = (6, 6)
@@ -303,5 +324,6 @@ class ExperimentSensorSystem:
         return vector
 
     def set_previous_action(self, action: int) -> None:
+        """Guarda a acao anterior para inclui-la na proxima observacao quando necessario."""
         if self._legacy is not None:
             self._legacy.set_previous_action(action)

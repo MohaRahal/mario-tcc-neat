@@ -53,6 +53,7 @@ def load_metrics(
     experiment_dir: Path,
 ) -> pd.DataFrame:
 
+    """Carrega do CSV as metricas registradas para o experimento."""
     metrics_path = experiment_dir / "metrics" / "training_metrics.csv"
 
     data = pd.read_csv(metrics_path)
@@ -81,6 +82,7 @@ def summarize_experiment(
     # INFORMAÇÕES GERAIS
     # ---------------------------------------------------------
 
+    """Calcula indicadores resumidos a partir das metricas de um experimento."""
     first_generation = int(data["generation"].iloc[0])
 
     last_generation = int(data["generation"].iloc[-1])
@@ -175,6 +177,7 @@ def create_comparison_csv(
     output_dir: Path,
 ) -> pd.DataFrame:
 
+    """Monta e grava a tabela CSV que compara os experimentos selecionados."""
     rows = []
 
     for name, data in experiments.items():
@@ -207,6 +210,7 @@ def plot_best_fitness(
     output_dir: Path,
 ):
 
+    """Gera um grafico da melhor aptidao por geracao."""
     plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
@@ -248,6 +252,7 @@ def plot_average_fitness(
     output_dir: Path,
 ):
 
+    """Gera um grafico da aptidao media por geracao."""
     plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
@@ -289,6 +294,7 @@ def plot_species(
     output_dir: Path,
 ):
 
+    """Gera um grafico da quantidade de especies por geracao."""
     plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
@@ -330,6 +336,7 @@ def plot_complexity(
     output_dir: Path,
 ):
 
+    """Gera graficos da complexidade das redes ao longo do treinamento."""
     plt.figure(figsize=(12, 7))
 
     for name, data in experiments.items():
@@ -367,6 +374,7 @@ def print_summary(
     comparison: pd.DataFrame,
 ):
 
+    """Exibe no terminal um resumo das metricas dos experimentos."""
     print()
     print("=" * 100)
     print("COMPARAÇÃO DOS EXPERIMENTOS")
@@ -397,6 +405,7 @@ def print_summary(
 
 def main():
 
+    """Inicia o fluxo principal definido por este script quando ele e executado diretamente."""
     parser = argparse.ArgumentParser(
         description=("Compara as métricas de " "treinamento dos experimentos.")
     )

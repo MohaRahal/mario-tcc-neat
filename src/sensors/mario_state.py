@@ -14,6 +14,7 @@ def signed_byte(value: int) -> int:
 
 @dataclass
 class MarioState:
+    """Representa o estado e o comportamento da classe MarioState."""
     x: float
     y: float
 
@@ -32,6 +33,7 @@ class MarioState:
         info: dict,
     ) -> "MarioState":
 
+        """Le da RAM e das informacoes do ambiente os campos do estado de Mario."""
         ram = env.unwrapped.ram
 
         # Posição fornecida pelo próprio ambiente.
@@ -66,6 +68,7 @@ class MarioState:
         )
 
     def to_vector(self) -> list[float]:
+        """Converte os campos do objeto em uma lista numerica na ordem esperada pelo consumidor."""
         return [
             self.x,
             self.y,
